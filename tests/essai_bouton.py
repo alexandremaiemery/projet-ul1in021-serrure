@@ -24,6 +24,8 @@ try:
                 print("Bouton appuyé.")
             else:
                 print("Bouton relâché.")
-        time.sleep(0.1)  # Vérifie l'état du bouton toutes les 0,1 s
+        # Vérifie l'état toutes les 0,01 s : un appui plus court passerait
+        # inaperçu entre deux lectures.
+        time.sleep(0.01)
 finally:
     bouton.fermer()
