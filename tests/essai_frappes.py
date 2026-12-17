@@ -28,7 +28,7 @@ SEUIL_MINIMUM = 0.02
 # Temps de calme, en secondes, avant d'accepter une nouvelle frappe. Il doit
 # rester plus court que l'intervalle le plus court d'un rythme : une
 # double-croche à 120 BPM, soit 0,125 s (règles de analyse.md).
-DELAI_ENTRE_FRAPPES = 0.15
+DELAI_ENTRE_FRAPPES = 0.08
 
 
 def mesurer_repos(
