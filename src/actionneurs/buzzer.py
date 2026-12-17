@@ -1,23 +1,41 @@
+"""
+Commande du Grove Buzzer v1.2.
+
+Le module contient la classe Buzzer, qui fait sonner le buzzer en mettant
+la broche de signal à HIGH (commande en tout ou rien, sans PWM). Le buzzer
+pourra doubler le signal de la LED RGB (F20).
+
+Branchement : port numérique D22 du Grove Base HAT (fil jaune = signal,
+broche 22).
+Documentation : le buzzer sonne quand le signal vaut HIGH :
+https://wiki.seeedstudio.com/Grove-Buzzer/
+Auteur : Alexandre MAI--EMERY
+"""
+
 import time
 
 from RPi import GPIO
 
+# Broche BCM du fil de signal (port D22).
 BROCHE_BUZZER = 22
+# Durée d'un bip par défaut, en secondes.
+DUREE_BIP = 0.5
 
 
 class Buzzer:
     """
-    Représente un buzzer branché sur un port numérique du HAT.
-    Hypothèse : le fil du buzzer est branché sur le port numérique D22 du HAT
-    (broche 22) ; le buzzer est alimenté.
-    Retourne : un objet qui permet de faire sonner le buzzer avec biper().
+    Buzzer branché sur un port numérique du HAT.
+
+    Hypothèses : le fil de signal du buzzer est branché sur le port D22
+    (broche 22) et le buzzer est alimenté par ce port.
     """
 
     def __init__(self, broche: int = BROCHE_BUZZER) -> None:
         """
-        Initialise le buzzer avec la broche GPIO spécifiée.
-        Hypothèse : le numéro de la broche GPIO est celui d'un port numérique
-        du HAT et le fil du buzzer y est branché.
+        Configure la broche du buzzer.
+
+        Hypothèses : broche est le numéro BCM de la broche où le fil de
+        signal du buzzer est branché.
         Retourne : rien.
         """
         # Mémorise le numéro de broche pour les autres méthodes.
@@ -27,39 +45,38 @@ class Buzzer:
 
     def _configurer(self) -> None:
         """
-        Configure la broche GPIO en sortie, pour commander le buzzer.
-        Hypothèse : aucune autre partie du programme n'utilise une autre
-        numérotation que BCM.
-        Retourne : rien.
-        """
-        # Choisit la numérotation BCM : les numéros GPIO du processeur,
-        # ceux imprimés sur le HAT (22 pour D22).
-        GPIO.setmode(GPIO.BCM)
-        # Déclare la broche en sortie : le Pi envoie le signal au buzzer,
-        # 1 (3,3 V) ou 0 (0 V).
-        GPIO.setup(self.broche, GPIO.OUT)
-        GPIO.output(self.broche, GPIO.LOW)  # Buzzer éteint par défaut.
+        Configure la broche en sortie, buzzer éteint.
 
-    def biper(self, duree: float = 0.5) -> None:
-        """
-        Fait sonner le buzzer pendant la durée spécifiée.
-        Hypothèse : la broche a été configurée en sortie par __init__ ; le
-        buzzer est branché sur cette broche, sonne quand elle est à HIGH (1)
-        et se tait quand elle est à LOW (0) ; duree est en secondes et
-        positive.
+        Hypothèses : le reste du programme utilise aussi la numérotation BCM.
         Retourne : rien.
         """
-        # Active le buzzer.
+        # Choisit la numérotation BCM : les numéros GPIO du processeur, ceux
+        # imprimés sur le HAT (22 pour D22).
+        GPIO.setmode(GPIO.BCM)
+        # Déclare la broche en sortie : le Pi envoie au buzzer 1 (3,3 V) ou
+        # 0 (0 V).
+        GPIO.setup(self.broche, GPIO.OUT)
+        # Le buzzer reste silencieux tant qu'on ne demande pas de bip.
+        GPIO.output(self.broche, GPIO.LOW)
+
+    def biper(self, duree: float = DUREE_BIP) -> None:
+        """
+        Fait sonner le buzzer pendant la durée donnée.
+
+        Hypothèses : duree est un nombre positif de secondes ; la broche a
+        été configurée en sortie par __init__.
+        Retourne : rien.
+        """
+        # Allume le buzzer, attend, puis l'éteint.
         GPIO.output(self.broche, GPIO.HIGH)
-        # Attend la durée spécifiée.
         time.sleep(duree)
-        # Désactive le buzzer.
         GPIO.output(self.broche, GPIO.LOW)
 
     def fermer(self) -> None:
         """
-        Libère la broche GPIO utilisée par le buzzer.
-        Hypothèse : la broche a été configurée en sortie par __init__.
+        Libère la broche du buzzer.
+
+        Hypothèses : la broche a été configurée par __init__.
         Retourne : rien.
         """
         GPIO.cleanup(self.broche)

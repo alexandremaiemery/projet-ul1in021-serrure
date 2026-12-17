@@ -1,0 +1,10 @@
+# Réglages communs des outils Python du projet.
+# Longueur maximale des lignes : 79 caractères, comme le demande la PEP 8.
+
+# Formateur Black (extension « Black Formatter » de VS Code).
+[tool.black]
+line-length = 79
+
+# Vérificateur pylint, utilisé en TME (sa longueur par défaut est 100).
+[tool.pylint.format]
+max-line-length = 79

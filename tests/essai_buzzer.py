@@ -1,22 +1,37 @@
 """
-Test du buzzer branché sur le HAT.
-Hypothèse : le fil du buzzer est branché sur le port numérique D22 du HAT
-(broche 22) ; le buzzer est alimenté.
-Ce test répète un bip de 0,5 seconde suivi d'un silence de 0,5 seconde.
-Pour arrêter le test, appuyer sur Ctrl+C.
-Retourne : rien.
+Essai du buzzer : un bip de 0,5 s toutes les secondes.
+
+Branchement : buzzer sur le port numérique D22 du HAT.
+Lancement : sur le Pi, depuis la racine du dépôt,
+python -m tests.essai_buzzer ; arrêt avec Ctrl + C.
+Résultat attendu : des bips réguliers, qui s'arrêtent avec le programme.
+Auteur : Alexandre MAI--EMERY
 """
 
 import time
 
 from src.actionneurs.buzzer import Buzzer
 
-buzzer = Buzzer()
+# Silence entre deux bips, en secondes : sans lui, le buzzer semble sonner
+# sans arrêt.
+SILENCE = 0.5
 
-try:
-    while True:
-        buzzer.biper(0.5)
-        # Silence entre deux bips, sinon le buzzer semble sonner sans arrêt.
-        time.sleep(0.5)
-finally:
-    buzzer.fermer()
+
+def lancer_essai() -> None:
+    """
+    Fait biper le buzzer en boucle.
+
+    Hypothèses : le buzzer est branché ; l'essai tourne jusqu'à Ctrl + C.
+    Retourne : rien.
+    """
+    buzzer = Buzzer()
+    try:
+        while True:
+            buzzer.biper()
+            time.sleep(SILENCE)
+    finally:
+        # Libère la broche même quand l'essai est arrêté par Ctrl + C.
+        buzzer.fermer()
+
+
+lancer_essai()

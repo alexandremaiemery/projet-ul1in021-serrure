@@ -1,41 +1,47 @@
 """
-Mesure si l'accéléromètre voit des frappes sur le couvercle de la boîte.
-Pour chaque série : 2 s de repos pour fixer la référence et le bruit,
+Essai de détection des frappes sur le couvercle de la boîte.
+
+Pour chaque série : 2 s de repos pour mesurer la référence et le bruit,
 puis 10 s pendant lesquelles on tape. Le script compte les frappes
 détectées et les compare au nombre de frappes réellement faites.
-Ce script se lance sur le Raspberry Pi, boîte fermée et immobile.
+
+Branchement : accéléromètre sur un port I2C du HAT, fixé sous le couvercle.
+Lancement : sur le Pi, depuis la racine du dépôt, boîte fermée et immobile,
+python -m tests.essai_frappes
+Résultat attendu : autant de frappes détectées que de frappes faites, et
+aucune frappe détectée pendant une série sans frappe.
+Auteur : Alexandre MAI--EMERY
 """
 
 import time
 
-from src.capteurs.accelerometre import Accelerometre
+from src.capteurs.accelerometre import Accelerometre, calculer_norme
 
+# Nombre de séries, durée du repos et durée d'une série, en secondes.
 NOMBRE_DE_SERIES = 4
 DUREE_REPOS = 2.0
 DUREE_SERIE = 10.0
+# Seuil de frappe = MULTIPLICATEUR_BRUIT × bruit au repos, sans descendre
+# sous SEUIL_MINIMUM (en g).
 MULTIPLICATEUR_BRUIT = 5
 SEUIL_MINIMUM = 0.02
+# Temps de calme, en secondes, avant d'accepter une nouvelle frappe. Il doit
+# rester plus court que l'intervalle le plus court d'un rythme : une
+# double-croche à 120 BPM, soit 0,125 s (règles de analyse.md).
 DELAI_ENTRE_FRAPPES = 0.15
-
-
-def calculer_norme(x: float, y: float, z: float) -> float:
-    """
-    Calcule la norme du vecteur d'accélération (x, y, z).
-    Hypothèses : x, y et z sont des nombres exprimés en g.
-    Retourne : la norme, en g.
-    """
-    return (x**2 + y**2 + z**2) ** (1 / 2)
 
 
 def mesurer_repos(
     accelerometre: Accelerometre, duree: float
 ) -> tuple[float, float, int]:
     """
-    Lit l'accéléromètre pendant duree secondes, boîte immobile.
-    Hypothèses : la boîte ne bouge pas pendant la mesure et duree > 0.
-    Retourne : un tuple (référence, bruit, nombre de lectures), avec la
-    moyenne des normes, le plus grand écart à cette moyenne et le nombre
-    de lectures faites.
+    Mesure la référence et le bruit de l'accéléromètre au repos.
+
+    Hypothèses : la boîte ne bouge pas pendant la mesure ; duree est un
+    nombre de secondes strictement positif.
+    Retourne : un tuple (référence, bruit, nombre de lectures) : la moyenne
+    des normes, le plus grand écart à cette moyenne et le nombre de
+    lectures faites.
     """
     normes: list[float] = []
     debut = time.perf_counter()
@@ -45,9 +51,7 @@ def mesurer_repos(
     reference = sum(normes) / len(normes)
     bruit = 0.0
     for norme in normes:
-        ecart = abs(norme - reference)
-        if ecart > bruit:
-            bruit = ecart
+        bruit = max(bruit, abs(norme - reference))
     return reference, bruit, len(normes)
 
 
@@ -55,10 +59,12 @@ def enregistrer_serie(
     accelerometre: Accelerometre, reference: float, duree: float
 ) -> list[tuple[float, float]]:
     """
-    Lit l'accéléromètre en continu pendant duree secondes.
-    Hypothèses : reference est la norme au repos, en g, et duree > 0.
-    Retourne : la liste des mesures (instant en s depuis le début, écart
-    en g entre la norme et la référence).
+    Lit l'accéléromètre en continu pendant une série.
+
+    Hypothèses : reference est la norme au repos, en g ; duree est un
+    nombre de secondes strictement positif.
+    Retourne : la liste des mesures, chacune sous la forme (instant en
+    secondes depuis le début, écart en g entre la norme et la référence).
     """
     mesures: list[tuple[float, float]] = []
     debut = time.perf_counter()
@@ -75,68 +81,105 @@ def detecter_frappes(
     mesures: list[tuple[float, float]], seuil: float, delai: float
 ) -> list[list[float]]:
     """
-    Repère les frappes : un écart supérieur au seuil, après au moins delai
-    secondes sans écart supérieur au seuil.
-    Hypothèses : mesures est triée par instant croissant, seuil > 0 et
-    delai > 0.
-    Retourne : la liste des frappes, chacune sous la forme
-    [instant de la frappe, plus grand écart de la frappe].
+    Repère les frappes dans une série de mesures.
+
+    Une frappe commence par un écart supérieur au seuil, après au moins
+    delai secondes sans écart supérieur au seuil.
+
+    Hypothèses : mesures est triée par instant croissant ; seuil et delai
+    sont strictement positifs.
+    Retourne : la liste des frappes, chacune sous la forme [instant de la
+    frappe, plus grand écart de la frappe].
     """
     frappes: list[list[float]] = []
     dernier_depassement = -1000.0
     for instant, ecart in mesures:
         if ecart > seuil:
             if instant - dernier_depassement > delai:
+                # Nouvelle frappe.
                 frappes.append([instant, ecart])
             elif ecart > frappes[-1][1]:
+                # Même frappe : on garde son plus grand écart.
                 frappes[-1][1] = ecart
             dernier_depassement = instant
     return frappes
 
 
-accelerometre = Accelerometre()
-total_attendues = 0
-total_detectees = 0
+def afficher_resultats(
+    mesures: list[tuple[float, float]],
+    frappes: list[list[float]],
+    bruit: float,
+) -> None:
+    """
+    Affiche le bilan d'une série : cadence, plus grand écart et frappes.
 
-try:
-    for numero in range(1, NOMBRE_DE_SERIES + 1):
-        print(f"\nSérie {numero} sur {NOMBRE_DE_SERIES}")
-        input("Ne touche plus la boîte, puis appuie sur Entrée : ")
-        # Pause pour que la vibration de la touche Entrée soit passée.
-        time.sleep(1)
+    Pour chaque frappe, affiche son instant, son pic et l'intervalle avec la
+    frappe précédente.
 
-        print(f"Repos pendant {DUREE_REPOS} s, ne bouge pas...")
-        reference, bruit, nombre = mesurer_repos(accelerometre, DUREE_REPOS)
-        seuil = max(MULTIPLICATEUR_BRUIT * bruit, SEUIL_MINIMUM)
-        print(f"Référence : {reference:.4f} g")
-        print(f"Bruit au repos (écart max) : {bruit:.4f} g")
-        print(f"Seuil de frappe : {seuil:.4f} g")
-        print(f"Lectures par seconde au repos : {nombre / DUREE_REPOS:.0f}")
+    Hypothèses : mesures et frappes viennent de la même série ; bruit est
+    positif ou nul.
+    Retourne : rien.
+    """
+    pic_maximum = 0.0
+    for _, ecart in mesures:
+        pic_maximum = max(pic_maximum, ecart)
+    print(f"Lectures par seconde : {len(mesures) / DUREE_SERIE:.0f}")
+    print(f"Plus grand écart de la série : {pic_maximum:.4f} g")
+    # Instant de la frappe précédente, pour afficher l'intervalle entre deux
+    # frappes (utile pour vérifier les rythmes rapides).
+    instant_precedent = -1.0
+    for instant, pic in frappes:
+        ligne = f"  t = {instant:.2f} s, pic {pic:.4f} g"
+        if bruit > 0:
+            ligne += f" ({pic / bruit:.1f} fois le bruit)"
+        if instant_precedent >= 0:
+            ligne += f", {instant - instant_precedent:.3f} s après la précédente"
+        print(ligne)
+        instant_precedent = instant
 
-        print(f"Tape maintenant, pendant {DUREE_SERIE} s !")
-        mesures = enregistrer_serie(accelerometre, reference, DUREE_SERIE)
-        print("Fin de la série.")
 
-        frappes = detecter_frappes(mesures, seuil, DELAI_ENTRE_FRAPPES)
-        pic_maximum = 0.0
-        for instant, ecart in mesures:
-            if ecart > pic_maximum:
-                pic_maximum = ecart
-        print(f"Lectures par seconde : {len(mesures) / DUREE_SERIE:.0f}")
-        print(f"Plus grand écart de la série : {pic_maximum:.4f} g")
-        for instant, pic in frappes:
-            if bruit > 0:
-                print(f"  t = {instant:.2f} s, pic {pic:.4f} g "
-                      f"({pic / bruit:.1f} fois le bruit)")
-            else:
-                print(f"  t = {instant:.2f} s, pic {pic:.4f} g")
+def lancer_essai() -> None:
+    """
+    Enchaîne les séries de repos et de frappes, puis affiche le total.
 
-        attendues = int(input("Combien de frappes as-tu faites ? "))
-        print(f"Détectées : {len(frappes)} sur {attendues} faites.")
-        total_attendues += attendues
-        total_detectees += len(frappes)
+    Hypothèses : l'accéléromètre est fixé sous le couvercle et la boîte
+    est posée sur un support stable.
+    Retourne : rien.
+    """
+    accelerometre = Accelerometre()
+    total_attendues = 0
+    total_detectees = 0
+    try:
+        for numero in range(1, NOMBRE_DE_SERIES + 1):
+            print(f"\nSérie {numero} sur {NOMBRE_DE_SERIES}")
+            input("Ne touche plus la boîte, puis appuie sur Entrée : ")
+            # Pause pour que la vibration de la touche Entrée soit passée.
+            time.sleep(1)
 
-    print(f"\nTotal : {total_detectees} détectées, "
-          f"{total_attendues} faites.")
-finally:
-    accelerometre.fermer()
+            print(f"Repos pendant {DUREE_REPOS} s, ne bouge pas...")
+            reference, bruit, nombre = mesurer_repos(accelerometre, DUREE_REPOS)
+            seuil = max(MULTIPLICATEUR_BRUIT * bruit, SEUIL_MINIMUM)
+            print(f"Référence : {reference:.4f} g")
+            print(f"Bruit au repos (écart max) : {bruit:.4f} g")
+            print(f"Seuil de frappe : {seuil:.4f} g")
+            print(f"Lectures par seconde au repos : {nombre / DUREE_REPOS:.0f}")
+
+            print(f"Tape maintenant, pendant {DUREE_SERIE} s !")
+            mesures = enregistrer_serie(accelerometre, reference, DUREE_SERIE)
+            print("Fin de la série.")
+
+            frappes = detecter_frappes(mesures, seuil, DELAI_ENTRE_FRAPPES)
+            afficher_resultats(mesures, frappes, bruit)
+
+            attendues = int(input("Combien de frappes as-tu faites ? "))
+            print(f"Détectées : {len(frappes)} sur {attendues} faites.")
+            total_attendues += attendues
+            total_detectees += len(frappes)
+
+        print(f"\nTotal : {total_detectees} détectées, {total_attendues} faites.")
+    finally:
+        # Ferme le bus même si l'essai est interrompu (Ctrl + C).
+        accelerometre.fermer()
+
+
+lancer_essai()
