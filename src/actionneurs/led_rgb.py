@@ -41,7 +41,10 @@ def calculer_prefixe(rouge: int, vert: int, bleu: int) -> int:
     # la forme d'un nombre entre 0 et 3 ; on le place ensuite au bon rang
     # en multipliant par 16 (bleu), par 4 (vert) ou par 1 (rouge).
     return (
-        192 + ((255 - bleu) // 64) * 16 + ((255 - vert) // 64) * 4 + (255 - rouge) // 64
+        192
+        + ((255 - bleu) // 64) * 16
+        + ((255 - vert) // 64) * 4
+        + (255 - rouge) // 64
     )
 
 

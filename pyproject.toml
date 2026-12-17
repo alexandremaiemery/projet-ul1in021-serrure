@@ -1,9 +1,13 @@
 # Réglages communs des outils Python du projet.
 # Longueur maximale des lignes : 79 caractères, comme le demande la PEP 8.
 
-# Formateur Black (extension « Black Formatter » de VS Code).
-[tool.black]
+# Ruff (extension « Ruff » de VS Code) : formateur et vérificateur.
+[tool.ruff]
 line-length = 79
+
+# Signale aussi les lignes trop longues (règle E501, absente par défaut).
+[tool.ruff.lint]
+extend-select = ["E501"]
 
 # Vérificateur pylint, utilisé en TME (sa longueur par défaut est 100).
 [tool.pylint.format]

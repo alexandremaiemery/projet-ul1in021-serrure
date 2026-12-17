@@ -133,7 +133,9 @@ def afficher_resultats(
         if bruit > 0:
             ligne += f" ({pic / bruit:.1f} fois le bruit)"
         if instant_precedent >= 0:
-            ligne += f", {instant - instant_precedent:.3f} s après la précédente"
+            ligne += (
+                f", {instant - instant_precedent:.3f} s après la précédente"
+            )
         print(ligne)
         instant_precedent = instant
 
@@ -157,12 +159,16 @@ def lancer_essai() -> None:
             time.sleep(1)
 
             print(f"Repos pendant {DUREE_REPOS} s, ne bouge pas...")
-            reference, bruit, nombre = mesurer_repos(accelerometre, DUREE_REPOS)
+            reference, bruit, nombre = mesurer_repos(
+                accelerometre, DUREE_REPOS
+            )
             seuil = max(MULTIPLICATEUR_BRUIT * bruit, SEUIL_MINIMUM)
             print(f"Référence : {reference:.4f} g")
             print(f"Bruit au repos (écart max) : {bruit:.4f} g")
             print(f"Seuil de frappe : {seuil:.4f} g")
-            print(f"Lectures par seconde au repos : {nombre / DUREE_REPOS:.0f}")
+            print(
+                f"Lectures par seconde au repos : {nombre / DUREE_REPOS:.0f}"
+            )
 
             print(f"Tape maintenant, pendant {DUREE_SERIE} s !")
             mesures = enregistrer_serie(accelerometre, reference, DUREE_SERIE)
@@ -176,7 +182,9 @@ def lancer_essai() -> None:
             total_attendues += attendues
             total_detectees += len(frappes)
 
-        print(f"\nTotal : {total_detectees} détectées, {total_attendues} faites.")
+        print(
+            f"\nTotal : {total_detectees} détectées, {total_attendues} faites."
+        )
     finally:
         # Ferme le bus même si l'essai est interrompu (Ctrl + C).
         accelerometre.fermer()

@@ -70,7 +70,9 @@ class Accelerometre:
     et répond à l'adresse 0x53.
     """
 
-    def __init__(self, numero_bus: int = 1, adresse: int = ADRESSE_I2C) -> None:
+    def __init__(
+        self, numero_bus: int = 1, adresse: int = ADRESSE_I2C
+    ) -> None:
         """
         Ouvre le bus I2C et configure l'accéléromètre.
 
@@ -94,7 +96,9 @@ class Accelerometre:
         """
         # La fiche technique recommande de tout régler en veille, puis
         # d'activer le mode mesure en dernier.
-        self.bus.write_byte_data(self.adresse, REGISTRE_POWER_CTL, VALEUR_VEILLE)
+        self.bus.write_byte_data(
+            self.adresse, REGISTRE_POWER_CTL, VALEUR_VEILLE
+        )
         # Pleine résolution, avec une plage de ±16 g.
         self.bus.write_byte_data(
             self.adresse, REGISTRE_DATA_FORMAT, VALEUR_PLEINE_RESOLUTION_16G
@@ -104,7 +108,9 @@ class Accelerometre:
             self.adresse, REGISTRE_BW_RATE, VALEUR_FREQUENCE_100_HZ
         )
         # Active le mode mesure.
-        self.bus.write_byte_data(self.adresse, REGISTRE_POWER_CTL, VALEUR_MODE_MESURE)
+        self.bus.write_byte_data(
+            self.adresse, REGISTRE_POWER_CTL, VALEUR_MODE_MESURE
+        )
         # Laisse à la puce le temps de produire ses premières mesures.
         time.sleep(ATTENTE_DEMARRAGE)
 
@@ -118,7 +124,9 @@ class Accelerometre:
         """
         # Lit les six octets d'un seul coup (registres 0x32 à 0x37), pour
         # que les trois axes viennent de la même mesure.
-        octets = self.bus.read_i2c_block_data(self.adresse, REGISTRE_DONNEES, 6)
+        octets = self.bus.read_i2c_block_data(
+            self.adresse, REGISTRE_DONNEES, 6
+        )
         # Pour chaque axe : octet bas, puis octet haut.
         x = assembler_deux_octets(octets[0], octets[1])
         y = assembler_deux_octets(octets[2], octets[3])
