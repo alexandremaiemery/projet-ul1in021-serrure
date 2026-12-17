@@ -1,24 +1,42 @@
 """
-Essai du servomoteur FS90.
-Hypothèse : le fil de commande est branché sur la broche GPIO 14 (broche
-physique 8) ; le servomoteur est alimenté.
-Ce test répète les positions 60, 40 puis 80, suivies d'une pause de 0,5 s.
-Pour arrêter le test, appuyer sur Ctrl+C.
-Retourne : rien.
+Essai du servomoteur FS90 : enchaîne les positions 60, 40 et 80 degrés.
+
+Branchement : fil de commande sur la broche GPIO 14 (broche physique 8),
+servomoteur alimenté en 5 V (broches 4 et 6).
+Lancement : sur le Pi, depuis la racine du dépôt,
+python -m tests.essai_servomoteur ; arrêt avec Ctrl + C.
+Résultat attendu : le servomoteur tourne de 20 degrés dans un sens, encore
+20 degrés, puis revient de 40 degrés dans l'autre sens, en boucle.
+Auteur : Alexandre MAI--EMERY
 """
 
 import time
 
 from src.actionneurs.servomoteur import Servomoteur
 
-servomoteur = Servomoteur()
+# Positions essayées, en degrés, et pause entre deux séries, en secondes.
+POSITIONS = [60, 40, 80]
+PAUSE_ENTRE_SERIES = 0.5
 
-try:
-    while True:
-        servomoteur.aller_a(60)
-        servomoteur.aller_a(40)
-        servomoteur.aller_a(80)
-        # Pause pour repérer la fin d'une série de positions.
-        time.sleep(0.5)
-finally:
-    servomoteur.fermer()
+
+def lancer_essai() -> None:
+    """
+    Envoie le servomoteur sur chaque position de POSITIONS, en boucle.
+
+    Hypothèses : le servomoteur est branché et alimenté ; l'essai tourne
+    jusqu'à Ctrl + C.
+    Retourne : rien.
+    """
+    servomoteur = Servomoteur()
+    try:
+        while True:
+            for angle in POSITIONS:
+                servomoteur.aller_a(angle)
+            # Pause pour repérer la fin d'une série de positions.
+            time.sleep(PAUSE_ENTRE_SERIES)
+    finally:
+        # Arrête le signal même quand l'essai est arrêté par Ctrl + C.
+        servomoteur.fermer()
+
+
+lancer_essai()

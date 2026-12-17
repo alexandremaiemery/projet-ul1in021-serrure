@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
+# Met à jour le projet sur le Raspberry Pi : récupère main depuis GitHub,
+# installe les dépendances dans le .venv, puis redémarre le service.
+# Lancement sur le Pi, depuis la racine du dépôt : ./scripts/maj.sh
+# Le script refuse de tourner si la branche courante n'est pas main.
+# Auteur : Alexandre MAI--EMERY
+
+# Arrête le script à la première erreur (-e) ou variable inconnue (-u).
 set -eu
 
 dossier_projet="/home/raspi/projet-ul1in021-serrure"

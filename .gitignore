@@ -10,8 +10,9 @@ htmlcov/
 .env.*
 !.env.example
 
-data/
-instance/
+# Dossiers de données à la racine seulement (base, configuration locale).
+/data/
+/instance/
 
 *.db
 *.sqlite3
