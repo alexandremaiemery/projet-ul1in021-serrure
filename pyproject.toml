@@ -12,3 +12,8 @@ extend-select = ["E501"]
 # Vérificateur pylint, utilisé en TME (sa longueur par défaut est 100).
 [tool.pylint.format]
 max-line-length = 79
+
+# RPi.GPIO n'existe que sur le Raspberry Pi : pylint ne cherche pas à
+# l'importer sur les ordinateurs (évite l'erreur « Unable to import »).
+[tool.pylint.main]
+ignored-modules = ["RPi"]
