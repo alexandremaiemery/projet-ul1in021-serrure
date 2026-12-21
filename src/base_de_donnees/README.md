@@ -8,7 +8,7 @@ serrure. Les deux passent par la base pour échanger.
 
 - Tony : fonctions de la base (journal F6, refus d'un rythme trop proche
   F9, compte super-administrateur F10).
-- Alex : décision sur la forme des tables (prochaine étape, avec Tony).
+- Alex : forme des tables (décidée le 21 décembre 2026, `creation.py`).
 
 ## Ce qu'il faut savoir
 
@@ -20,15 +20,32 @@ serrure. Les deux passent par la base pour échanger.
   ignoré par Git : la base ne se commite jamais.
 - Pas de code ici qui importe `RPi`, `smbus2` ou `src.capteurs` : le site
   doit pouvoir l'utiliser sous Windows.
-- Les tables ne sont pas encore décidées. Ne pas les inventer : attendre
-  la décision d'Alex (une table de commandes écrite par le site, un
-  journal et des résultats écrits par la serrure).
+- Les tables sont décidées et créées par `creation.py`
+  (`preparer_base()`), testées par `tests/test_creation_base.py` :
+  - `rythmes` : id, nom, bpm, nombre_mesures, frappes, tolerance_ms.
+    `frappes` est un texte : les positions des frappes en doubles-croches
+    depuis le début, séparées par des virgules (`"0,4,8,12"`), avec 16
+    doubles-croches par mesure.
+  - `journal` : id, date_heure, type_evenement, resultat, nom_rythme
+    (vide si le rythme est refusé). Écrit par la serrure et par le site.
+  - `commandes` : id, type, date_heure, statut (`en_attente` puis
+    `faite`). Écrite par le site, lue par la serrure.
+  - `etat` : nom, valeur (par exemple `statut_boite`). Écrit par la
+    serrure, lu par le site.
+- La table des comptes (F10, F11) n'existe pas encore : décision plus tard.
+- Toute fonction ouvre la base, fait son travail, fait `commit` et ferme la
+  base tout de suite : SQLite n'accepte qu'un seul écrivain à la fois
+  (https://www.sqlite.org/lockingv3.html), il ne faut pas garder une
+  connexion ouverte.
 
-## En attendant
+## À faire (Tony)
 
-- Relire la partie `sqlite3` du TME FastAPI.
-- Écrire des fonctions de test avec une base en mémoire : `sqlite3`
-  accepte `":memory:"` comme nom de base.
+- Relire la partie `sqlite3` du TME FastAPI et `creation.py`.
+- Écrire dans un nouveau fichier de ce dossier les fonctions dont le site
+  et la serrure ont besoin : ajouter et lire les rythmes, écrire et lire
+  le journal, écrire une commande, lire les commandes en attente.
+- Tester avec une base en mémoire : `sqlite3` accepte `":memory:"` comme
+  nom de base (voir `tests/test_creation_base.py`).
 - Tests : fichiers `tests/test_*.py` avec `assert` (voir
   `tests/test_led_rgb.py` comme modèle).
 
