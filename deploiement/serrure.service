@@ -1,12 +1,12 @@
 [Unit]
-Description=Serrure à frappes (application)
+Description=Serrure à frappes (site web)
 After=network.target
 
 [Service]
 Type=simple
 User=raspi
 WorkingDirectory=/home/raspi/projet-ul1in021-serrure
-ExecStart=/home/raspi/projet-ul1in021-serrure/.venv/bin/python -m http.server 8000 --bind 127.0.0.1
+ExecStart=/home/raspi/projet-ul1in021-serrure/.venv/bin/python -m src.site_web.application
 Restart=on-failure
 RestartSec=5
 

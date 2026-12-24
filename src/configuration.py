@@ -9,7 +9,9 @@ Documentation : https://fastapi.tiangolo.com/advanced/templates/
 Auteur : Alexandre MAI--EMERY
 """
 
-ADRESSE_SITE: str = "127.0.0.1"
+# 0.0.0.0 : le site est joignable depuis le réseau local (jour de la démo)
+# et par Tailscale. Toute personne sur le même réseau peut l'ouvrir.
+ADRESSE_SITE: str = "0.0.0.0"
 PORT_SITE: int = 8000
 
 DOSSIER_PAGES: str = "src/site_web/templates"
