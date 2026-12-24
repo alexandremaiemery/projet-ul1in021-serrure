@@ -27,7 +27,7 @@ changer, on en parle sur Discord.
 
 Depuis la racine du dépôt, avec le `.venv` activé :
 
-    pip install "fastapi[standard]" jinja2
+    pip install -r requirements.txt
     python -m src.site_web.application
 
 Puis ouvrir http://127.0.0.1:8000 dans le navigateur. Ctrl + C arrête le
