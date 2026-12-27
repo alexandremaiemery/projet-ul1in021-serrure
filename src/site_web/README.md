@@ -19,9 +19,57 @@ changer, on en parle sur Discord.
 - `templates/` : les pages HTML. `base.html` est la page modèle (titre,
   lien vers le CSS) ; les autres pages commencent par
   `{% extends "base.html" %}`.
+- `donnees_fictives.py` : les rythmes, le compte et les réglages inventés
+  que les pages affichent. C'est le seul fichier à changer pour lire la
+  base de données à la place.
 - `static/css/` : les feuilles de style. `static/js/` : le JavaScript.
   Dans une page, on écrit le lien avec
   `{{ url_for('static', path='css/style.css') }}`.
+
+## Les pages
+
+| Adresse | Page HTML | Contenu |
+|---|---|---|
+| `/` | `connexion.html` | Adresse mail et mot de passe |
+| `/rythmes` | `accueil.html` | Liste des rythmes, ajout et tri |
+| `/rythmes/nouveau` | `rythme.html` | Création d'un rythme |
+| `/rythmes/1/modifier` | `rythme.html` | Modification d'un rythme |
+| `/parametres` | `parametres.html` | Profil, mot de passe, réglages |
+
+`menu.html` est la barre de menu et `champs.html` le curseur gradué ; ils
+sont inclus dans les autres pages.
+
+**Provisoire :** la connexion accepte tout le monde et les pages ne sont pas
+protégées. Les boutons « Enregistrer » et « Supprimer » n'enregistrent rien
+et affichent un message. Pour lire un formulaire avec `Form(...)`, il faudra
+ajouter `python-multipart` à `requirements.txt`.
+
+## Ajouter le JavaScript
+
+Aucun JavaScript n'est écrit pour l'instant. Pour en ajouter à une page,
+créer le fichier dans `static/js/`, puis mettre dans la page :
+
+    {% block scripts %}
+    <script src="{{ url_for('static', path='js/rythme.js') }}" defer></script>
+    {% endblock %}
+
+Ce qui reste à faire dans `rythme.html` (le code de
+`images/maquette_rythme.html` peut servir de modèle) :
+
+- `#bpm`, `#mesures`, `#tolerance` : cases envoyées avec le formulaire. Le
+  curseur de chacune s'appelle `#bpm-curseur`, etc. : garder les deux à la
+  même valeur (aussi dans `parametres.html`).
+- Quand le BPM change : recalculer le maximum de mesures (`BPM / 24`,
+  arrondi en dessous), `#mesures-graduations`, `#mesures-aide` et `#duree`.
+- Quand le nombre de mesures change : les 5 mesures sont déjà dans la page
+  (`.mesure[data-mesure]`). Enlever `hidden` et `disabled` sur celles à
+  utiliser, les mettre sur les autres.
+- `input[name="frappes"]` : une case à cocher par position. Le clic marche
+  déjà ; il reste à mettre à jour `#nombre-frappes` et à refuser moins de
+  2 frappes (message dans `#erreur-rythme`).
+- `#tolerance-defaut` : remettre la valeur de `data-defaut`.
+- `#jouer` : jouer le son et déplacer `#curseur-lecture` en changeant sa
+  variable CSS `--position` (de `0%` à `100%`).
 
 ## Lancer le site sur son PC
 
