@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "champs.html" import curseur %}
+{% block contenu %}
+<h1>Paramètres</h1>
+
+<section class="carte">
+    <h2>Profil</h2>
+    <form method="post" action="/parametres/profil" id="form-profil">
+        <div class="champ">
+            <label for="nom">Nom affiché</label>
+            <input type="text" id="nom" name="nom" value="{{ compte.nom }}"
+                maxlength="50" autocomplete="name" required>
+        </div>
+        <div class="champ">
+            <label for="adresse-mail">Adresse mail</label>
+            <input type="email" id="adresse-mail" name="adresse_mail"
+                value="{{ compte.adresse_mail }}" autocomplete="email" required>
+        </div>
+        <button type="submit" class="bouton principal">
+            Enregistrer le profil</button>
+    </form>
+</section>
+
+<section class="carte">
+    <h2>Mot de passe</h2>
+    <form method="post" action="/parametres/mot-de-passe"
+        id="form-mot-de-passe">
+        <div class="champ">
+            <label for="ancien">Mot de passe actuel</label>
+            <input type="password" id="ancien" name="ancien_mot_de_passe"
+                autocomplete="current-password" required>
+        </div>
+        <div class="champ">
+            <label for="nouveau">Nouveau mot de passe</label>
+            <input type="password" id="nouveau" name="nouveau_mot_de_passe"
+                autocomplete="new-password" required>
+        </div>
+        <div class="champ">
+            <label for="confirmation">Confirmer le nouveau mot de passe</label>
+            <input type="password" id="confirmation" name="confirmation"
+                autocomplete="new-password" required>
+        </div>
+        <button type="submit" class="bouton principal">
+            Changer le mot de passe</button>
+    </form>
+</section>
+
+<section class="carte">
+    <h2>Nouveaux rythmes</h2>
+    <p>Valeurs proposées à la création d'un rythme. Elles se changent ensuite
+        rythme par rythme.</p>
+    <form method="post" action="/parametres/rythmes" id="form-rythmes">
+        {{ curseur("tolerance", "tolerance_ms", "Marge d'erreur pour les notes",
+            parametres.tolerance_ms, 10, 100, 10, "ms",
+            "écart accepté sur chaque intervalle entre deux frappes") }}
+        {{ curseur("bpm", "bpm", "Tempo (BPM)", parametres.bpm, 60, 120, 10,
+            aide="de 60 à 120") }}
+        <button type="submit" class="bouton principal">
+            Enregistrer les réglages</button>
+    </form>
+</section>
+{% endblock %}
