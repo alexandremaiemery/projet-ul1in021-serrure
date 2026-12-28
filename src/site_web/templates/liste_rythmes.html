@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Mes rythmes</h1>
+
+<div class="outils">
+    <a class="bouton principal" href="{{ url_for('afficher_nouveau_rythme') }}">
+        + Ajouter un rythme</a>
+    <form class="tri" method="get" action="{{ url_for('afficher_liste_rythmes') }}"
+        id="form-tri">
+        <label for="tri">Trier par</label>
+        <select id="tri" name="tri">
+            {% for champ, texte in criteres.items() %}
+            <option value="{{ champ }}" {% if champ == tri %}selected{% endif %}>
+                {{ texte }}</option>
+            {% endfor %}
+        </select>
+        <label for="ordre">Ordre</label>
+        <select id="ordre" name="ordre">
+            <option value="croissant">Croissant</option>
+            <option value="decroissant"
+                {% if ordre == "decroissant" %}selected{% endif %}>
+                Décroissant</option>
+        </select>
+        <button type="submit" class="bouton">Trier</button>
+    </form>
+</div>
+
+{% if rythmes %}
+<table class="liste" id="liste-rythmes">
+    <thead>
+        <tr>
+            <th scope="col">Nom</th>
+            <th scope="col">Tempo</th>
+            <th scope="col">Mesures</th>
+            <th scope="col">Durée</th>
+            <th scope="col">Frappes</th>
+            <th scope="col">Marge d'erreur</th>
+            <th scope="col">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for rythme in rythmes %}
+        <tr data-id="{{ rythme.id }}">
+            <th scope="row">{{ rythme.nom }}</th>
+            <td data-titre="Tempo">{{ rythme.bpm }} BPM</td>
+            <td data-titre="Mesures">{{ rythme.nombre_mesures }}</td>
+            <td data-titre="Durée">
+                {{ ("%.1f" % rythme.duree) | replace(".", ",") }} s</td>
+            <td data-titre="Frappes">{{ rythme.nombre_frappes }}</td>
+            <td data-titre="Marge d'erreur">{{ rythme.tolerance_ms }} ms</td>
+            <td class="actions">
+                <a class="bouton petit" href="{{ url_for(
+                    'afficher_modification', id_rythme=rythme.id) }}"
+                    aria-label="Modifier {{ rythme.nom }}">Modifier</a>
+                <button type="button" class="bouton petit danger"
+                    popovertarget="suppression-{{ rythme.id }}"
+                    aria-label="Supprimer {{ rythme.nom }}">Supprimer</button>
+                <div popover class="confirmation"
+                    id="suppression-{{ rythme.id }}">
+                    <p>Supprimer « {{ rythme.nom }} » ?</p>
+                    <form method="post"
+                        action="/rythmes/{{ rythme.id }}/supprimer">
+                        <button type="button" class="bouton"
+                            popovertarget="suppression-{{ rythme.id }}"
+                            popovertargetaction="hide">Annuler</button>
+                        <button type="submit" class="bouton danger">
+                            Supprimer</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="carte">Aucun rythme pour le moment. Ajoutez-en un pour pouvoir ouvrir
+    la boîte.</p>
+{% endif %}
+{% endblock %}

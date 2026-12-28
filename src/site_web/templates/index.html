@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block menu %}{% endblock %}
+{% block contenu %}
+<section class="carte connexion">
+    <img src="{{ url_for('static', path='images/logo.svg') }}" alt=""
+        width="56" height="56">
+    <h1>Serrure à frappes</h1>
+    {# « pattern » : du texte, @, du texte, un point, du texte. Le navigateur
+       refuse d'envoyer le formulaire si l'adresse n'a pas cette forme. #}
+    <form method="post" action="{{ url_for('connecter') }}"
+        id="form-connexion">
+        <div class="champ">
+            <label for="adresse-mail">Adresse mail</label>
+            <input type="email" id="adresse-mail" name="adresse_mail"
+                autocomplete="username" required
+                pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+                title="Forme attendue : nom@exemple.fr">
+        </div>
+        <div class="champ">
+            <label for="mot-de-passe">Mot de passe</label>
+            <input type="password" id="mot-de-passe" name="mot_de_passe"
+                autocomplete="current-password" required>
+        </div>
+        {# Texte à remplir quand la connexion est refusée. #}
+        <p class="erreur" id="erreur-connexion" role="alert">{{ erreur }}</p>
+        <button type="submit" class="bouton principal">Se connecter</button>
+    </form>
+</section>
+{% endblock %}

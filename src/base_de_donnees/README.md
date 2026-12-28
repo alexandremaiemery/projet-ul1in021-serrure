@@ -32,7 +32,13 @@ serrure. Les deux passent par la base pour échanger.
     `faite`). Écrite par le site, lue par la serrure.
   - `etat` : nom, valeur (par exemple `statut_boite`). Écrit par la
     serrure, lu par le site.
-- La table des comptes (F10, F11) n'existe pas encore : décision plus tard.
+- La table des comptes (F10, F11) n'existe pas encore. Les pages du site
+  demandent pour un compte : un nom, une adresse mail (l'identifiant, donc
+  unique) et un mot de passe, dont on ne garde que l'empreinte (hachage).
+- Les réglages par défaut des nouveaux rythmes (tolérance et BPM, page
+  `/parametres`) n'ont pas encore de place dans la base non plus.
+- Proposer la forme de ces deux tables à Alex avant de les écrire dans
+  `creation.py`.
 - Toute fonction ouvre la base, fait son travail, fait `commit` et ferme la
   base tout de suite : SQLite n'accepte qu'un seul écrivain à la fois
   (https://www.sqlite.org/lockingv3.html), il ne faut pas garder une
@@ -42,8 +48,13 @@ serrure. Les deux passent par la base pour échanger.
 
 - Relire la partie `sqlite3` du TME FastAPI et `creation.py`.
 - Écrire dans un nouveau fichier de ce dossier les fonctions dont le site
-  et la serrure ont besoin : ajouter et lire les rythmes, écrire et lire
-  le journal, écrire une commande, lire les commandes en attente.
+  et la serrure ont besoin : ajouter, lire, modifier et supprimer un
+  rythme, écrire et lire le journal, écrire une commande, lire les
+  commandes en attente et les marquer comme faites, lire et écrire l'état.
+- Ensuite, brancher les pages des rythmes sur ces fonctions : voir
+  « À faire : brancher la base » dans `src/site_web/README.md`. Les
+  rythmes de `src/site_web/donnees_fictives.py` ont déjà les mêmes champs
+  que la table `rythmes`.
 - Tester avec une base en mémoire : `sqlite3` accepte `":memory:"` comme
   nom de base (voir `tests/test_creation_base.py`).
 - Tests : fichiers `tests/test_*.py` avec `assert` (voir

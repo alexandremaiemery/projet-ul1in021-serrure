@@ -1,0 +1,24 @@
+{# Curseur gradué et case de saisie, utilisés par plusieurs pages.
+   Seule la case est envoyée avec le formulaire : le curseur n'a pas de
+   « name ». Le JavaScript devra garder les deux à la même valeur. #}
+{% macro curseur(id, nom, titre, valeur, mini, maxi, pas, unite="", aide="") %}
+<div class="champ reglage">
+    <label for="{{ id }}">{{ titre }}</label>
+    <div class="ligne">
+        <div class="glissiere">
+            <input type="range" id="{{ id }}-curseur" min="{{ mini }}"
+                max="{{ maxi }}" step="{{ pas }}" value="{{ valeur }}"
+                data-case="{{ id }}" aria-label="{{ titre }} (curseur)">
+            <div class="graduations" id="{{ id }}-graduations"
+                aria-hidden="true">
+                {% for v in range(mini, maxi + 1, pas) %}<i>{{ v }}</i>
+                {% endfor %}
+            </div>
+        </div>
+        <input type="number" id="{{ id }}" name="{{ nom }}" min="{{ mini }}"
+            max="{{ maxi }}" value="{{ valeur }}" required>
+        {{ unite }}
+    </div>
+    <p class="aide" id="{{ id }}-aide">{{ aide }}</p>
+</div>
+{% endmacro %}

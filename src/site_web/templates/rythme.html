@@ -1,0 +1,113 @@
+{# Création et modification d'un rythme, d'après images/maquette_rythme.html.
+   Chaque frappe est une case à cocher. Sa valeur est sa position en
+   doubles-croches depuis le début, comme dans la table « rythmes ». #}
+{% extends "base.html" %}
+{% from "champs.html" import curseur %}
+{% set mesures_max = rythme.bpm // 24 %}
+{% block contenu %}
+<nav class="fil" aria-label="Fil d'Ariane">
+    <a href="{{ url_for('afficher_liste_rythmes') }}">Mes rythmes</a> › {{ titre }}
+</nav>
+<section class="carte">
+    <h1>{{ titre }}</h1>
+    <form method="post" id="form-rythme">
+        <div class="champ">
+            <label for="nom">Nom du rythme</label>
+            <input type="text" id="nom" name="nom" value="{{ rythme.nom }}"
+                maxlength="50" required>
+        </div>
+
+        <div class="reglages">
+            {{ curseur("bpm", "bpm", "Tempo (BPM)", rythme.bpm, 60, 120, 10,
+                aide="de 60 à 120, curseur de 10 en 10") }}
+            {{ curseur("mesures", "nombre_mesures", "Nombre de mesures",
+                rythme.nombre_mesures, 1, mesures_max, 1,
+                aide="maximum " ~ mesures_max ~ " à " ~ rythme.bpm ~ " BPM") }}
+            <div class="champ">
+                <span class="etiquette">Mesure</span>
+                <output>4/4</output>
+                <p class="aide">toujours 4 temps</p>
+            </div>
+            <div class="champ">
+                <span class="etiquette">Durée</span>
+                <output id="duree">
+                    {{ ("%.1f" % rythme.duree) | replace(".", ",") }} s</output>
+                <p class="aide">10 s au maximum</p>
+            </div>
+            <div class="champ">
+                <span class="etiquette">Frappes</span>
+                <output id="nombre-frappes">{{ rythme.nombre_frappes }}</output>
+                <p class="aide">2 au minimum</p>
+            </div>
+        </div>
+
+        <details class="avance">
+            <summary>Options avancées</summary>
+            <div class="reglages">
+                {{ curseur("tolerance", "tolerance_ms", "Marge d'erreur",
+                    rythme.tolerance_ms, 10, 100, 10, "ms",
+                    "écart accepté sur chaque intervalle") }}
+                <button type="button" class="bouton petit"
+                    id="tolerance-defaut"
+                    data-defaut="{{ parametres.tolerance_ms }}">
+                    Valeur par défaut</button>
+            </div>
+            <p class="aide">Réservé aux utilisateurs experts en rythme ou en
+                musique.</p>
+        </details>
+
+        <div class="partition">
+            {# Les 5 mesures possibles sont toujours dans la page. Celles en
+               trop sont « hidden » (cachées) et « disabled » (non envoyées). #}
+            <div class="portee" id="portee">
+                {% for m in range(5) %}
+                <fieldset class="mesure" data-mesure="{{ m + 1 }}"
+                    {% if m >= rythme.nombre_mesures %}hidden disabled{% endif %}>
+                    <legend>Mesure {{ m + 1 }}</legend>
+                    <div class="cases">
+                        {% for k in range(16) %}
+                        {% set position = m * 16 + k %}
+                        {% set type = "temps" if k % 4 == 0 else
+                            "croche" if k % 2 == 0 else "double" %}
+                        <label class="case {{ type }}">
+                            <input type="checkbox" name="frappes"
+                                value="{{ position }}"
+                                aria-label="Temps {{ k // 4 + 1 }}, position {{
+                                    k % 4 + 1 }} sur 4"
+                                {% if position in rythme.positions %}checked{%
+                                endif %}>
+                            <span class="trait"></span>
+                            {% if k % 4 == 0 %}<b>{{ k // 4 + 1 }}</b>{% endif %}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                {% endfor %}
+                <div class="curseur-lecture" id="curseur-lecture"></div>
+            </div>
+        </div>
+        <ul class="legende">
+            <li><i class="l-barre"></i>barre de mesure (non cliquable)</li>
+            <li><i class="l-temps"></i>temps</li>
+            <li><i class="l-croche"></i>croche</li>
+            <li><i class="l-double"></i>double-croche</li>
+            <li><i class="l-frappe"></i>frappe</li>
+            <li><i class="l-curseur"></i>curseur de lecture</li>
+        </ul>
+
+        <p class="erreur" id="erreur-rythme" role="alert">{{ erreur }}</p>
+        <div class="boutons">
+            <a class="bouton" href="{{ url_for('afficher_liste_rythmes') }}">
+                Annuler</a>
+            <button type="button" class="bouton" id="jouer">
+                ▶ Jouer le rythme</button>
+            <button type="submit" class="bouton principal">
+                Enregistrer le rythme</button>
+        </div>
+    </form>
+</section>
+{% endblock %}
+{% block scripts %}
+{# Quand static/js/rythme.js existera, mettre ici :
+<script src="{{ url_for('static', path='js/rythme.js') }}" defer></script> #}
+{% endblock %}
