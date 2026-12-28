@@ -197,6 +197,36 @@ def changer_parametres() -> RedirectResponse:
     return RedirectResponse("/parametres?info=demonstration", status_code=303)
 
 
+@app.get("/accueil", response_class=HTMLResponse)
+def afficher_accueil(request: Request) -> HTMLResponse:
+    """
+    Affiche la page accueil.html d'origine du squelette.
+
+    Hypothèses : le fichier accueil.html existe dans DOSSIER_PAGES.
+    Retourne : la page HTML d'accueil d'origine.
+    """
+    return pages.TemplateResponse(
+        request=request,
+        name="accueil.html",
+        context={"titre": "Accueil"},
+    )
+
+
+@app.get("/base", response_class=HTMLResponse)
+def afficher_base(request: Request) -> HTMLResponse:
+    """
+    Affiche la page modèle base.html d'origine, vide sans autre page.
+
+    Hypothèses : le fichier base.html existe dans DOSSIER_PAGES.
+    Retourne : la page HTML modèle d'origine.
+    """
+    return pages.TemplateResponse(
+        request=request,
+        name="base.html",
+        context={"titre": "Base"},
+    )
+
+
 def lancer_site() -> None:
     """
     Lance le serveur uvicorn avec l'adresse et le port de la configuration.

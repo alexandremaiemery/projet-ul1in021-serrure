@@ -19,8 +19,8 @@ changer, on en parle sur Discord.
 - `templates/` : les pages HTML. `modele.html` est la page modèle (titre,
   menu, lien vers le CSS) ; les autres pages commencent par
   `{% extends "modele.html" %}`. `base.html` et `accueil.html` sont les
-  fichiers de départ du squelette, gardés tels quels : aucune adresse du
-  site ne les affiche.
+  fichiers de départ du squelette, gardés tels quels. On les voit aux
+  adresses `/accueil` et `/base` (vide : ce n'est qu'un modèle).
 - `donnees_fictives.py` : les rythmes, le compte et les réglages inventés
   que les pages affichent. C'est le seul fichier à changer pour lire la
   base de données à la place.
