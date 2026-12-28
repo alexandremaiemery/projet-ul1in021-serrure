@@ -36,6 +36,9 @@ serrure. Les deux passent par la base pour échanger.
   base tout de suite : SQLite n'accepte qu'un seul écrivain à la fois
   (https://www.sqlite.org/lockingv3.html), il ne faut pas garder une
   connexion ouverte.
+- Chaque fonction reçoit le chemin de la base en dernier paramètre, avec
+  `CHEMIN_BASE` par défaut, comme `preparer_base` : le site et la serrure
+  n'ont rien à préciser, et les tests utilisent un autre fichier.
 
 ## Valeurs à utiliser
 
@@ -70,8 +73,15 @@ Dans cet ordre, car Axel et Alex ont besoin des premières fonctions :
    comparaison que la serrure (F3, voir `src/serrure/README.md`).
 
 Tests : fichiers `tests/test_*.py` avec `assert`, comme
-`tests/test_creation_base.py`. `sqlite3` accepte `":memory:"` comme nom de
-base, ce qui évite de créer un fichier.
+`tests/test_creation_base.py`. Ne pas utiliser la base `":memory:"` pour ces
+fonctions : elle disparaît à chaque `close`, donc la fonction suivante ne
+trouverait plus les tables. Utiliser un fichier dans un dossier temporaire :
+
+    with tempfile.TemporaryDirectory() as dossier:
+        chemin = os.path.join(dossier, "test.db")
+        preparer_base(chemin)
+
+puis donner `chemin` à chaque fonction testée.
 
 ### Table `reglages`
 

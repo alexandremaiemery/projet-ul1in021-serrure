@@ -147,8 +147,9 @@ docstring commence par « Provisoire ». Chacun complète les siennes :
   redémarrage du site.
 - Toutes les pages sauf `/` et `/premier-lancement` doivent renvoyer vers `/`
   si personne n'est connecté.
-- La connexion par combinaison frappée (scénario 5 de `analyse.md`) n'a pas
-  de page pour l'instant : ne pas la commencer sans en parler à Alex.
+- La connexion par combinaison frappée (scénario 5 de `analyse.md`) est
+  prévue plus tard, avec un bouton d'écoute sur la page de connexion : ne
+  pas la commencer pour l'instant.
 
 ## À faire : brancher la base (Tony)
 
@@ -157,6 +158,9 @@ docstring commence par « Provisoire ». Chacun complète les siennes :
   `trouver_rythme`, `lire_journal`, `lire_statut_boite`, `lire_parametres`,
   `lire_compte`. Garder les mêmes noms de champs : les pages HTML n'ont alors
   pas à changer.
+- Garder `completer_rythme` et l'appliquer à chaque rythme lu dans la base :
+  elle ajoute la durée, le nombre de frappes et les positions, dont les
+  pages ont besoin. Garder aussi le tri de `lister_rythmes`.
 - Appeler `preparer_base()` au début de `lancer_site`, pour créer la base si
   elle n'existe pas.
 - Champs envoyés par `rythme.html` : `nom`, `bpm`, `nombre_mesures`,
