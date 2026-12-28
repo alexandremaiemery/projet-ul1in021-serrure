@@ -5,6 +5,11 @@
             width="32" height="32">
         Serrure à frappes
     </a>
+    <nav class="menu-pages" aria-label="Pages du site">
+        <a href="{{ url_for('afficher_liste_rythmes') }}">Rythmes</a>
+        <a href="{{ url_for('afficher_journal') }}">Journal</a>
+        <a href="{{ url_for('afficher_boite') }}">Boîte</a>
+    </nav>
     <details class="compte" id="menu-compte">
         <summary>
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">

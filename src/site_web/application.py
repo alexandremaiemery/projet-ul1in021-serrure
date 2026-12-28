@@ -27,9 +27,12 @@ from src.configuration import (
 )
 from src.site_web.donnees_fictives import (
     CRITERES_TRI,
+    TYPES_EVENEMENT,
     creer_rythme_vide,
     lire_compte,
+    lire_journal,
     lire_parametres,
+    lire_statut_boite,
     lister_rythmes,
     trouver_rythme,
 )
@@ -77,6 +80,36 @@ def connecter() -> RedirectResponse:
     Retourne : une redirection vers la page principale.
     """
     return RedirectResponse("/rythmes", status_code=303)
+
+
+@app.get("/premier-lancement", response_class=HTMLResponse)
+def afficher_premier_lancement(request: Request) -> HTMLResponse:
+    """
+    Affiche la page de création du compte super-administrateur.
+
+    Provisoire : la page s'ouvre toujours. Elle ne devra s'ouvrir que si
+    aucun compte n'existe.
+
+    Hypothèses : le fichier premier_lancement.html existe dans
+    DOSSIER_PAGES.
+    Retourne : la page HTML du premier lancement.
+    """
+    return pages.TemplateResponse(
+        request=request,
+        name="premier_lancement.html",
+        context={"titre": "Premier lancement"},
+    )
+
+
+@app.post("/premier-lancement")
+def creer_compte() -> RedirectResponse:
+    """
+    Provisoire : ouvre la page principale sans créer de compte.
+
+    Hypothèses : aucune, le contenu du formulaire n'est pas lu.
+    Retourne : une redirection vers la page principale, avec un message.
+    """
+    return RedirectResponse("/rythmes?info=demonstration", status_code=303)
 
 
 @app.post("/deconnexion")
@@ -169,6 +202,51 @@ def changer_rythmes() -> RedirectResponse:
     Retourne : une redirection vers la page principale, avec un message.
     """
     return RedirectResponse("/rythmes?info=demonstration", status_code=303)
+
+
+@app.get("/journal", response_class=HTMLResponse)
+def afficher_journal(request: Request) -> HTMLResponse:
+    """
+    Affiche le journal des événements, du plus récent au plus ancien.
+
+    Hypothèses : le fichier journal.html existe dans DOSSIER_PAGES.
+    Retourne : la page HTML du journal.
+    """
+    return pages.TemplateResponse(
+        request=request,
+        name="journal.html",
+        context={
+            "titre": "Journal",
+            "evenements": lire_journal(),
+            "types": TYPES_EVENEMENT,
+        },
+    )
+
+
+@app.get("/boite", response_class=HTMLResponse)
+def afficher_boite(request: Request) -> HTMLResponse:
+    """
+    Affiche le statut de la boîte et le bouton pour l'ouvrir.
+
+    Hypothèses : le fichier boite.html existe dans DOSSIER_PAGES.
+    Retourne : la page HTML de la boîte.
+    """
+    return pages.TemplateResponse(
+        request=request,
+        name="boite.html",
+        context={"titre": "Boîte", "statut": lire_statut_boite()},
+    )
+
+
+@app.post("/boite/ouvrir")
+def ouvrir_boite() -> RedirectResponse:
+    """
+    Provisoire : revient à la page de la boîte sans l'ouvrir.
+
+    Hypothèses : aucune.
+    Retourne : une redirection vers la page de la boîte, avec un message.
+    """
+    return RedirectResponse("/boite?info=demonstration", status_code=303)
 
 
 @app.get("/parametres", response_class=HTMLResponse)
