@@ -28,6 +28,21 @@ séparé du site : les deux n'échangent que par la base de données.
 - Pour tester avec le matériel : se connecter en SSH au Pi (Alex a le Pi).
 - Le programme n'importe jamais le site (`src/site_web/`).
 
+## À faire (Tony)
+
+1. Écrire dans un nouveau fichier de ce dossier une fonction qui compare deux
+   rythmes (F3). Elle reçoit deux listes d'intervalles en millisecondes et
+   la tolérance. Elle répond vrai si les deux listes ont la même longueur et
+   si chaque écart est inférieur ou égal à la tolérance.
+2. Écrire une fonction qui calcule les intervalles d'un rythme enregistré à
+   partir de `bpm` et de `frappes`. Une double-croche dure
+   `60000 / bpm / 4` millisecondes.
+3. Tester les deux sur son PC, dans `tests/test_*.py`, avec des listes de
+   nombres.
+4. La LED (F5) et l'écriture dans le journal (F6) se font ensuite avec Alex,
+   sur le Pi. Les mots à écrire dans le journal sont dans
+   `src/base_de_donnees/README.md`.
+
 ## Règles
 
 Mêmes règles de style que le reste du projet : noms en français,

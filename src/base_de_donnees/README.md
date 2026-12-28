@@ -6,9 +6,9 @@ serrure. Les deux passent par la base pour échanger.
 
 ## Qui fait quoi
 
-- Tony : fonctions de la base (journal F6, refus d'un rythme trop proche
-  F9, compte super-administrateur F10).
-- Alex : forme des tables (décidée le 21 décembre 2026, `creation.py`).
+- Tony : fonctions de la base (rythmes, journal F6, refus d'un rythme trop
+  proche F9, compte super-administrateur F10, réglages).
+- Alex : forme des tables (`creation.py`).
 
 ## Ce qu'il faut savoir
 
@@ -32,33 +32,74 @@ serrure. Les deux passent par la base pour échanger.
     `faite`). Écrite par le site, lue par la serrure.
   - `etat` : nom, valeur (par exemple `statut_boite`). Écrit par la
     serrure, lu par le site.
-- La table des comptes (F10, F11) n'existe pas encore. Les pages du site
-  demandent pour un compte : un nom, une adresse mail (l'identifiant, donc
-  unique) et un mot de passe, dont on ne garde que l'empreinte (hachage).
-- Les réglages par défaut des nouveaux rythmes (tolérance et BPM, page
-  `/parametres`) n'ont pas encore de place dans la base non plus.
-- Proposer la forme de ces deux tables à Alex avant de les écrire dans
-  `creation.py`.
 - Toute fonction ouvre la base, fait son travail, fait `commit` et ferme la
   base tout de suite : SQLite n'accepte qu'un seul écrivain à la fois
   (https://www.sqlite.org/lockingv3.html), il ne faut pas garder une
   connexion ouverte.
 
+## Valeurs à utiliser
+
+Le site, la serrure et la base doivent écrire exactement les mêmes mots :
+
+| Table et colonne | Valeurs possibles |
+|---|---|
+| `journal.type_evenement` | `tentative`, `connexion` |
+| | `ouverture_site`, `fermeture` |
+| `journal.resultat` | `accepte`, `refuse` |
+| `commandes.type` | `ouvrir` |
+| `commandes.statut` | `en_attente`, `faite` |
+| `etat` (`statut_boite`) | `verrouillee`, `ouverte` |
+
+`date_heure` est un texte de la forme `2026-12-28 18:05:42`.
+
 ## À faire (Tony)
 
-- Relire la partie `sqlite3` du TME FastAPI et `creation.py`.
-- Écrire dans un nouveau fichier de ce dossier les fonctions dont le site
-  et la serrure ont besoin : ajouter, lire, modifier et supprimer un
-  rythme, écrire et lire le journal, écrire une commande, lire les
-  commandes en attente et les marquer comme faites, lire et écrire l'état.
-- Ensuite, brancher les pages des rythmes sur ces fonctions : voir
-  « À faire : brancher la base » dans `src/site_web/README.md`. Les
-  rythmes de `src/site_web/donnees_fictives.py` ont déjà les mêmes champs
-  que la table `rythmes`.
-- Tester avec une base en mémoire : `sqlite3` accepte `":memory:"` comme
-  nom de base (voir `tests/test_creation_base.py`).
-- Tests : fichiers `tests/test_*.py` avec `assert` (voir
-  `tests/test_led_rgb.py` comme modèle).
+Dans cet ordre, car Axel et Alex ont besoin des premières fonctions :
+
+1. Relire la partie `sqlite3` du TME FastAPI et `creation.py`.
+2. Écrire dans un nouveau fichier de ce dossier les fonctions :
+   - des rythmes : ajouter, lire tous, lire un seul, modifier, supprimer ;
+   - du journal : ajouter un événement, lire tous les événements ;
+   - des commandes : ajouter, lire celles en attente, marquer comme faite ;
+   - de l'état : lire et changer le statut de la boîte.
+3. Brancher les pages du site sur ces fonctions : voir « À faire : brancher
+   la base » dans `src/site_web/README.md`.
+4. Ajouter dans `creation.py` les deux tables qui manquent (ci-dessous),
+   mettre à jour `tests/test_creation_base.py`, puis écrire leurs fonctions.
+5. Refuser un rythme trop proche d'un autre (F9), avec la même fonction de
+   comparaison que la serrure (F3, voir `src/serrure/README.md`).
+
+Tests : fichiers `tests/test_*.py` avec `assert`, comme
+`tests/test_creation_base.py`. `sqlite3` accepte `":memory:"` comme nom de
+base, ce qui évite de créer un fichier.
+
+### Table `reglages`
+
+Dans la page `/parametres` du site, la partie « Nouveaux rythmes » permet de
+choisir une tolérance et un BPM. Ces deux valeurs remplissent d'avance la
+page « Nouveau rythme ». Elles ne changent pas les rythmes déjà enregistrés.
+
+Il faut donc les garder dans la base. Forme proposée, comme la table `etat` :
+une colonne `nom` (clé primaire) et une colonne `valeur`, avec deux lignes :
+`tolerance_ms` (40 au départ) et `bpm` (90 au départ). Il faut une fonction
+pour lire les deux valeurs et une pour les changer.
+
+### Table `comptes`
+
+Une ligne par compte (un seul compte dans la première version) :
+
+- `id` : clé primaire ;
+- `nom` : nom affiché dans le menu ;
+- `adresse_mail` : l'identifiant de connexion, donc `UNIQUE` ;
+- `empreinte` : le mot de passe haché, jamais le mot de passe lui-même ;
+- `sel` : texte tiré au hasard pour chaque compte, utilisé pour le hachage.
+
+Pour hacher : `hashlib.pbkdf2_hmac`, avec un sel de 16 octets donné par
+`os.urandom(16)` (https://docs.python.org/3/library/hashlib.html). Un simple
+`sha256` ne convient pas pour un mot de passe. Il faut une fonction pour créer
+le compte, une pour savoir s'il en existe un, une pour vérifier une adresse
+et un mot de passe (utilisée par Axel) et une pour changer le nom, l'adresse
+ou le mot de passe.
 
 ## Règles
 

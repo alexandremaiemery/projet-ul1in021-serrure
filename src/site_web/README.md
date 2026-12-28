@@ -5,32 +5,32 @@ mais on peut le lancer sur son propre PC pour travailler.
 
 ## État actuel
 
-- Fait : le squelette FastAPI (Alex), les pages HTML et le CSS (Wojciech).
+- Fait : le squelette FastAPI, les pages HTML et le CSS. Toutes les pages
+  prévues existent et s'affichent.
+- Reste à faire : le JavaScript, la vraie connexion et le branchement à la
+  base de données.
 - Les pages affichent des données inventées (`donnees_fictives.py`). Les
-  boutons « Enregistrer » et « Supprimer » n'enregistrent rien et affichent
-  un message.
+  boutons « Enregistrer », « Supprimer » et « Ouvrir la boîte » ne font rien
+  et affichent un message.
 - La connexion vérifie seulement la forme de l'adresse mail
   (`nom@exemple.fr`), dans le navigateur. Elle accepte ensuite tout le
   monde, et les pages ne sont pas protégées.
-- Aucun JavaScript n'est écrit : dans la page d'un rythme, le bouton
-  « Jouer » ne fait rien et le nombre de mesures affichées ne change pas.
 
 ## Qui fait quoi
 
-- Alex : squelette (`application.py`), service sur le Pi.
-- Wojciech : pages HTML et CSS (F7, F8, F14, F15).
+- Wojciech : pages HTML et CSS (fait).
 - Axel : JavaScript des pages (F7, F14, F15), connexion (F11), journal
-  (F13), ouverture depuis le site (F16), mot de passe (F21).
-- Tony : lecture et écriture des rythmes dans la base (F7, F8, F9), avec
-  les fonctions de `src/base_de_donnees/`.
+  (F13), ouverture depuis le site (F16), profil et mot de passe (F21).
+- Tony : base de données et son branchement aux pages (F7, F8, F9, F10).
+- Alex : squelette, service sur le Pi, derniers ajustements entre le site,
+  le JavaScript et la base.
 
 ## Les fichiers
 
 - `application.py` : l'application FastAPI. Chaque page du site a une
   fonction de route ici (voir « Ajouter une page »).
-- `donnees_fictives.py` : les rythmes, le compte et les réglages inventés.
-  C'est le contenu de ces fonctions qu'on remplace pour lire la base de
-  données : les pages HTML n'ont pas à changer.
+- `donnees_fictives.py` : les rythmes, le journal, le statut de la boîte, le
+  compte et les réglages inventés.
 - `templates/` : les pages HTML.
   - `base.html` est la page modèle (titre, menu, lien vers le CSS). Les
     autres pages commencent par `{% extends "base.html" %}`.
@@ -45,9 +45,12 @@ mais on peut le lancer sur son propre PC pour travailler.
 | Adresse | Page HTML | Contenu |
 |---|---|---|
 | `/` | `index.html` | Connexion : adresse mail et mot de passe |
+| `/premier-lancement` | `premier_lancement.html` | Création du compte |
 | `/rythmes` | `liste_rythmes.html` | Liste des rythmes, ajout et tri |
 | `/rythmes/nouveau` | `rythme.html` | Création d'un rythme |
 | `/rythmes/1/modifier` | `rythme.html` | Modification d'un rythme |
+| `/journal` | `journal.html` | Journal des événements |
+| `/boite` | `boite.html` | Statut de la boîte, bouton « Ouvrir » |
 | `/parametres` | `parametres.html` | Profil, mot de passe, réglages |
 
 L'adresse mail est l'identifiant du compte : elle est unique. C'est un choix
@@ -76,8 +79,9 @@ Discord.
 
 ## À faire : JavaScript (Axel)
 
-Créer les fichiers dans `static/js/`, puis les charger dans la page avec le
-bloc `scripts` (il est déjà à la fin de `rythme.html`, à compléter) :
+Les pages HTML sont prêtes : il ne manque que le code. Créer les
+fichiers dans `static/js/`, puis les charger dans la page avec le bloc
+`scripts` (il est déjà à la fin de `rythme.html`, à compléter) :
 
     {% block scripts %}
     <script src="{{ url_for('static', path='js/rythme.js') }}" defer></script>
@@ -104,33 +108,64 @@ modèle) :
 - `#jouer` : jouer le son et déplacer `#curseur-lecture` en changeant sa
   variable CSS `--position` (de `0%` à `100%`).
 
-## À faire : connexion, journal et ouverture (Axel)
+## À faire : fonctions provisoires de `application.py`
 
-- Page du journal (F13) : tableau avec la date et l'heure, le type
-  d'événement, le résultat et le nom du rythme. Données fictives en
-  attendant les fonctions de Tony.
-- Bouton « Ouvrir » (F16) : le site écrit une ligne dans la table
-  `commandes`, il ne commande jamais la serrure directement.
-- Connexion (F11) : la fonction `connecter` doit vérifier l'adresse et le mot
-  de passe, puis les autres pages doivent être protégées. Le message de refus
-  s'affiche avec la variable `erreur` de `index.html`. À faire quand la table
-  des comptes existe.
+Ces fonctions reçoivent les formulaires et ne font rien pour l'instant. Leur
+docstring commence par « Provisoire ». Chacun complète les siennes :
+
+| Fonction | Qui | Ce qu'elle doit faire |
+|---|---|---|
+| `connecter` | Axel | Vérifier l'adresse et le mot de passe (F11) |
+| `deconnecter` | Axel | Fermer la session (F11) |
+| `ouvrir_boite` | Axel | Écrire la commande « ouvrir » (F16) |
+| `changer_parametres` | Axel | Profil et mot de passe (F21) |
+| `changer_parametres` | Tony | Réglages des nouveaux rythmes |
+| `changer_rythmes` | Tony | Créer, modifier, supprimer (F7, F8, F9) |
+| `creer_compte` | Tony | Créer le compte (F10) |
+
+- `changer_rythmes` et `changer_parametres` reçoivent chacune trois
+  formulaires : faire une fonction par adresse au moment de les compléter.
+- Pour lire un formulaire, FastAPI utilise `Form(...)`
+  (https://fastapi.tiangolo.com/tutorial/request-forms/). Le nom du
+  paramètre est le `name` du champ dans la page HTML.
+- Pour afficher un refus, renvoyer la même page avec la variable `erreur`
+  dans `context` : `index.html`, `premier_lancement.html`, `rythme.html` et
+  `parametres.html` ont déjà la place du message.
+- Quand une fonction marche vraiment, enlever `?info=demonstration` de son
+  adresse de retour : c'est ce qui affiche « Site en démonstration ».
+- Vérifier les valeurs en Python avant d'enregistrer (2 frappes au minimum,
+  durée de 10 s au maximum, forme de l'adresse mail) : on peut contourner
+  les vérifications du navigateur.
+
+## À faire : connexion (Axel)
+
+- À commencer quand Tony a écrit la table et les fonctions des comptes.
+- Garder la personne connectée : `SessionMiddleware` de Starlette, avec
+  `request.session` (https://starlette.dev/middleware/). La clé secrète ne
+  doit jamais être écrite dans le dépôt : la créer au démarrage du site avec
+  `secrets.token_hex(32)`. Il faut alors se reconnecter après un
+  redémarrage du site.
+- Toutes les pages sauf `/` et `/premier-lancement` doivent renvoyer vers `/`
+  si personne n'est connecté.
+- La connexion par combinaison frappée (scénario 5 de `analyse.md`) n'a pas
+  de page pour l'instant : ne pas la commencer sans en parler à Alex.
 
 ## À faire : brancher la base (Tony)
 
 - Remplacer le contenu des fonctions de `donnees_fictives.py` par des appels
-  aux fonctions de `src/base_de_donnees/`.
-- Compléter `changer_rythmes` dans `application.py`, qui reçoit la création,
-  la modification et la suppression d'un rythme sans rien faire.
+  aux fonctions de `src/base_de_donnees/`, une par une : `lister_rythmes`,
+  `trouver_rythme`, `lire_journal`, `lire_statut_boite`, `lire_parametres`,
+  `lire_compte`. Garder les mêmes noms de champs : les pages HTML n'ont alors
+  pas à changer.
+- Appeler `preparer_base()` au début de `lancer_site`, pour créer la base si
+  elle n'existe pas.
 - Champs envoyés par `rythme.html` : `nom`, `bpm`, `nombre_mesures`,
   `tolerance_ms` et `frappes` (une valeur par case cochée, à réunir avec des
   virgules pour la table `rythmes`).
-- Vérifier aussi les valeurs en Python avant d'enregistrer (au moins
-  2 frappes, durée de 10 s au maximum) : le navigateur ne suffit pas.
-
-Pour lire un formulaire avec `Form(...)`, il faut ajouter `python-multipart`
-à `requirements.txt` s'il n'y est pas encore
-(https://fastapi.tiangolo.com/tutorial/request-forms/).
+- La page `/premier-lancement` ne doit s'ouvrir que si aucun compte
+  n'existe. Dans ce cas, `/` doit renvoyer vers elle.
+- À la fin, renommer `donnees_fictives.py`, qui ne contiendra plus rien
+  d'inventé.
 
 ## Règles
 
