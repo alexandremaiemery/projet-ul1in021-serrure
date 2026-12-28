@@ -88,8 +88,9 @@ a {
 /* Barre de menu */
 .menu {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
+    gap: 0 1.5rem;
     padding: 0.5rem 1.25rem;
     background: var(--barre);
     color: #f3eff5;
@@ -105,8 +106,25 @@ a {
     text-decoration: none;
 }
 
+.menu-pages {
+    display: flex;
+    gap: 1.25rem;
+}
+
+.menu-pages a {
+    padding: 0.4rem 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.menu-pages a:hover {
+    text-decoration: underline;
+}
+
+/* La marge automatique pousse le compte à droite. */
 .compte {
     position: relative;
+    margin-left: auto;
 }
 
 .compte summary {
@@ -356,6 +374,10 @@ output {
 
 .actions {
     white-space: nowrap;
+}
+
+.refuse {
+    color: var(--danger);
 }
 
 .confirmation {
@@ -628,6 +650,12 @@ output {
 
     .liste .actions {
         padding-top: 0.5rem;
+    }
+
+    /* Les liens passent sous le titre et le compte. */
+    .menu-pages {
+        order: 1;
+        width: 100%;
     }
 
     .carte {

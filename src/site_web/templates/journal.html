@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Journal</h1>
+
+{% if evenements %}
+<table class="liste" id="liste-journal">
+    <thead>
+        <tr>
+            <th scope="col">Date et heure</th>
+            <th scope="col">Événement</th>
+            <th scope="col">Résultat</th>
+            <th scope="col">Rythme reconnu</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for evenement in evenements %}
+        <tr data-id="{{ evenement.id }}">
+            <th scope="row">{{ evenement.date_heure }}</th>
+            <td data-titre="Événement">
+                {{ types[evenement.type_evenement] }}</td>
+            <td data-titre="Résultat">
+                {% if evenement.resultat == "accepte" %}Accepté
+                {% else %}<span class="refuse">Refusé</span>{% endif %}</td>
+            <td data-titre="Rythme reconnu">
+                {{ evenement.nom_rythme or "-" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="carte">Aucun événement pour le moment.</p>
+{% endif %}
+{% endblock %}

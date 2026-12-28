@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Boîte</h1>
+
+<section class="carte">
+    <h2>Statut</h2>
+    {% if statut == "ouverte" %}
+    <p id="statut-boite">La boîte est ouverte. Pour la refermer, appuyer sur le
+        bouton placé dessus.</p>
+    {% else %}
+    <p id="statut-boite">La boîte est verrouillée.</p>
+    <form method="post" action="{{ url_for('ouvrir_boite') }}"
+        id="form-ouverture">
+        <button type="submit" class="bouton principal">
+            Ouvrir la boîte</button>
+    </form>
+    {% endif %}
+</section>
+{% endblock %}

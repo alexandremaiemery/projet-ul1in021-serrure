@@ -1,11 +1,11 @@
 """
 Données fictives du site, en attendant la base de données.
 
-Description : fournit aux pages des rythmes, un compte et des réglages
-inventés. Les rythmes ont les mêmes noms de champs que la table
-« rythmes » de src/base_de_donnees/creation.py. Pour brancher la base, il
-suffit de remplacer le contenu des fonctions de ce fichier par des
-requêtes SQL : les pages HTML n'ont pas à changer.
+Description : fournit aux pages des rythmes, un journal, un statut de la
+boîte, un compte et des réglages inventés. Les rythmes et le journal ont les
+mêmes noms de champs que les tables de src/base_de_donnees/creation.py.
+Pour brancher la base, il suffit de remplacer le contenu des fonctions de ce
+fichier par des requêtes SQL : les pages HTML n'ont pas à changer.
 Branchement : aucun.
 Documentation : https://docs.python.org/3/howto/sorting.html
 Auteur : Wojciech LYSZKOWSKI-ZACHAREK
@@ -49,6 +49,55 @@ RYTHMES = [
 COMPTE = {"nom": "Super-administrateur", "adresse_mail": "admin@exemple.fr"}
 
 PARAMETRES = {"tolerance_ms": 40, "bpm": 90}
+
+JOURNAL = [
+    {
+        "id": 1,
+        "date_heure": "2026-12-28 18:02:10",
+        "type_evenement": "connexion",
+        "resultat": "accepte",
+        "nom_rythme": None,
+    },
+    {
+        "id": 2,
+        "date_heure": "2026-12-28 18:05:42",
+        "type_evenement": "tentative",
+        "resultat": "refuse",
+        "nom_rythme": None,
+    },
+    {
+        "id": 3,
+        "date_heure": "2026-12-28 18:06:03",
+        "type_evenement": "tentative",
+        "resultat": "accepte",
+        "nom_rythme": "Toc toc",
+    },
+    {
+        "id": 4,
+        "date_heure": "2026-12-28 18:07:30",
+        "type_evenement": "fermeture",
+        "resultat": "accepte",
+        "nom_rythme": None,
+    },
+    {
+        "id": 5,
+        "date_heure": "2026-12-28 18:10:15",
+        "type_evenement": "ouverture_site",
+        "resultat": "accepte",
+        "nom_rythme": None,
+    },
+]
+
+# Vaut "verrouillee" ou "ouverte", comme dans la table « etat ».
+STATUT_BOITE = "verrouillee"
+
+# Types d'événements du journal : valeur dans la base, texte affiché.
+TYPES_EVENEMENT = {
+    "tentative": "Tentative sur la boîte",
+    "connexion": "Connexion au site",
+    "ouverture_site": "Ouverture depuis le site",
+    "fermeture": "Fermeture avec le bouton",
+}
 
 # Critères de tri de la page principale : champ du rythme, texte affiché.
 CRITERES_TRI = {
@@ -137,6 +186,26 @@ def creer_rythme_vide() -> dict:
             "tolerance_ms": parametres["tolerance_ms"],
         }
     )
+
+
+def lire_journal() -> list[dict]:
+    """
+    Donne les événements du journal, du plus récent au plus ancien.
+
+    Hypothèses : les événements de JOURNAL sont dans l'ordre d'ajout.
+    Retourne : la liste des événements.
+    """
+    return JOURNAL[::-1]
+
+
+def lire_statut_boite() -> str:
+    """
+    Donne le statut actuel de la boîte.
+
+    Hypothèses : aucune.
+    Retourne : "verrouillee" ou "ouverte".
+    """
+    return STATUT_BOITE
 
 
 def lire_compte() -> dict:

@@ -2,6 +2,8 @@
 {% from "champs.html" import curseur %}
 {% block contenu %}
 <h1>Paramètres</h1>
+{# Texte à remplir quand un changement est refusé. #}
+<p class="erreur" id="erreur-parametres" role="alert">{{ erreur }}</p>
 
 <section class="carte">
     <h2>Profil</h2>
