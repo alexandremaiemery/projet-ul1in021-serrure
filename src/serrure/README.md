@@ -33,7 +33,9 @@ séparé du site : les deux n'échangent que par la base de données.
 1. Écrire dans un nouveau fichier de ce dossier une fonction qui compare deux
    rythmes (F3). Elle reçoit deux listes d'intervalles en millisecondes et
    la tolérance. Elle répond vrai si les deux listes ont la même longueur et
-   si chaque écart est inférieur ou égal à la tolérance.
+   si chaque écart est inférieur ou égal à la tolérance. Ce fichier ne doit
+   importer ni `RPi`, ni `smbus2`, ni `src.capteurs` : le site l'utilise
+   aussi, sous Windows, pour refuser un rythme trop proche (F9).
 2. Écrire une fonction qui calcule les intervalles d'un rythme enregistré à
    partir de `bpm` et de `frappes`. Une double-croche dure
    `60000 / bpm / 4` millisecondes.
