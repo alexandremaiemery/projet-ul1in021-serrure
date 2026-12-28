@@ -89,7 +89,7 @@ def deconnecter() -> RedirectResponse:
 
 
 @app.get("/rythmes", response_class=HTMLResponse)
-def afficher_accueil(
+def afficher_liste_rythmes(
     request: Request, tri: str = "nom", ordre: str = "croissant"
 ) -> HTMLResponse:
     """
@@ -97,14 +97,14 @@ def afficher_accueil(
 
     Un critère de tri inconnu est remplacé par le nom.
 
-    Hypothèses : le fichier accueil.html existe dans DOSSIER_PAGES.
+    Hypothèses : le fichier liste_rythmes.html existe dans DOSSIER_PAGES.
     Retourne : la page HTML principale.
     """
     if tri not in CRITERES_TRI:
         tri = "nom"
     return pages.TemplateResponse(
         request=request,
-        name="accueil.html",
+        name="liste_rythmes.html",
         context={
             "titre": "Mes rythmes",
             "rythmes": lister_rythmes(tri, ordre),

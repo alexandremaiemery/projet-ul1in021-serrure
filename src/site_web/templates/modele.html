@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ titre }} - Serrure à frappes</title>
+    <link rel="icon" href="{{ url_for('static', path='images/logo.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+</head>
+
+<body>
+    {% block menu %}{% include "menu.html" %}{% endblock %}
+    <main class="page">
+        {% if request.query_params.get("info") == "demonstration" %}
+        <p class="message" role="status">Site en démonstration : rien n'a été
+            enregistré, la base de données n'est pas encore branchée.</p>
+        {% endif %}
+        {% block contenu %}{% endblock %}
+    </main>
+    {# Place du JavaScript : voir « Ajouter le JavaScript » dans README.md. #}
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

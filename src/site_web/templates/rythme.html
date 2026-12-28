@@ -1,12 +1,12 @@
 {# Création et modification d'un rythme, d'après images/maquette_rythme.html.
    Chaque frappe est une case à cocher. Sa valeur est sa position en
    doubles-croches depuis le début, comme dans la table « rythmes ». #}
-{% extends "base.html" %}
+{% extends "modele.html" %}
 {% from "champs.html" import curseur %}
 {% set mesures_max = rythme.bpm // 24 %}
 {% block contenu %}
 <nav class="fil" aria-label="Fil d'Ariane">
-    <a href="{{ url_for('afficher_accueil') }}">Mes rythmes</a> › {{ titre }}
+    <a href="{{ url_for('afficher_liste_rythmes') }}">Mes rythmes</a> › {{ titre }}
 </nav>
 <section class="carte">
     <h1>{{ titre }}</h1>
@@ -97,7 +97,7 @@
 
         <p class="erreur" id="erreur-rythme" role="alert">{{ erreur }}</p>
         <div class="boutons">
-            <a class="bouton" href="{{ url_for('afficher_accueil') }}">
+            <a class="bouton" href="{{ url_for('afficher_liste_rythmes') }}">
                 Annuler</a>
             <button type="button" class="bouton" id="jouer">
                 ▶ Jouer le rythme</button>

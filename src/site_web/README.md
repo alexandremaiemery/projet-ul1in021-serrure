@@ -16,9 +16,11 @@ changer, on en parle sur Discord.
 
 - `application.py` : l'application FastAPI. Chaque page du site a une
   fonction de route ici (voir « Ajouter une page »).
-- `templates/` : les pages HTML. `base.html` est la page modèle (titre,
-  lien vers le CSS) ; les autres pages commencent par
-  `{% extends "base.html" %}`.
+- `templates/` : les pages HTML. `modele.html` est la page modèle (titre,
+  menu, lien vers le CSS) ; les autres pages commencent par
+  `{% extends "modele.html" %}`. `base.html` et `accueil.html` sont les
+  fichiers de départ du squelette, gardés tels quels : aucune adresse du
+  site ne les affiche.
 - `donnees_fictives.py` : les rythmes, le compte et les réglages inventés
   que les pages affichent. C'est le seul fichier à changer pour lire la
   base de données à la place.
@@ -31,7 +33,7 @@ changer, on en parle sur Discord.
 | Adresse | Page HTML | Contenu |
 |---|---|---|
 | `/` | `connexion.html` | Adresse mail et mot de passe |
-| `/rythmes` | `accueil.html` | Liste des rythmes, ajout et tri |
+| `/rythmes` | `liste_rythmes.html` | Liste des rythmes, ajout et tri |
 | `/rythmes/nouveau` | `rythme.html` | Création d'un rythme |
 | `/rythmes/1/modifier` | `rythme.html` | Modification d'un rythme |
 | `/parametres` | `parametres.html` | Profil, mot de passe, réglages |
@@ -84,9 +86,9 @@ sont à tester : dis sur Discord si quelque chose ne marche pas.
 
 ## Ajouter une page
 
-1. Créer `templates/ma_page.html` (copier `accueil.html` et changer le
+1. Créer `templates/ma_page.html` (copier `parametres.html` et changer le
    contenu du bloc `contenu`).
-2. Dans `application.py`, copier la fonction `afficher_accueil`, changer
+2. Dans `application.py`, copier la fonction `afficher_connexion`, changer
    le chemin dans `@app.get(...)`, le nom de la fonction et
    `name="ma_page.html"`.
 3. Relancer le site et ouvrir l'adresse de la page.
