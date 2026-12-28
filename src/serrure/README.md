@@ -11,8 +11,10 @@ séparé du site : les deux n'échangent que par la base de données.
   boîte (F12), verrou (F4).
 - Tony : comparaison d'un rythme avec ceux enregistrés (F3), résultat sur
   la LED (F5), journal (F6, avec `src/base_de_donnees/`).
-- Axel : l'ouverture depuis le site (F16) passera par ce programme : voir
-  avec Alex quand la table des commandes sera décidée.
+- Axel : ouverture depuis le site (F16). Le site écrit une ligne dans la
+  table `commandes`, et ce programme la lit toutes les secondes
+  (`INTERVALLE_COMMANDES` dans `src/configuration.py`). La lecture côté
+  serrure est à voir avec Alex.
 
 ## Ce qu'il faut savoir
 
