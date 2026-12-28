@@ -56,12 +56,12 @@ def afficher_connexion(request: Request) -> HTMLResponse:
     """
     Affiche la page de connexion, première page du site.
 
-    Hypothèses : le fichier connexion.html existe dans DOSSIER_PAGES.
+    Hypothèses : le fichier index.html existe dans DOSSIER_PAGES.
     Retourne : la page HTML de connexion.
     """
     return pages.TemplateResponse(
         request=request,
-        name="connexion.html",
+        name="index.html",
         context={"titre": "Connexion"},
     )
 
