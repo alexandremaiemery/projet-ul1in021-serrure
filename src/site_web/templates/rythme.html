@@ -1,7 +1,7 @@
 {# Création et modification d'un rythme, d'après images/maquette_rythme.html.
    Chaque frappe est une case à cocher. Sa valeur est sa position en
    doubles-croches depuis le début, comme dans la table « rythmes ». #}
-{% extends "modele.html" %}
+{% extends "base.html" %}
 {% from "champs.html" import curseur %}
 {% set mesures_max = rythme.bpm // 24 %}
 {% block contenu %}

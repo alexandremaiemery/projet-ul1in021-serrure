@@ -9,7 +9,8 @@ Branchement : aucun.
 Lancement : python -m src.site_web.application (depuis la racine du dépôt)
 Résultat attendu : le site répond sur http://127.0.0.1:8000/
 Documentation : https://fastapi.tiangolo.com/advanced/templates/
-Auteur : Alexandre MAI--EMERY
+Auteurs : Alexandre MAI--EMERY (squelette), Wojciech LYSZKOWSKI-ZACHAREK
+(pages)
 """
 
 import uvicorn
@@ -34,11 +35,12 @@ from src.site_web.donnees_fictives import (
 )
 
 
-def ajouter_compte(request: Request) -> dict:
+def ajouter_compte(_request: Request) -> dict:
     """
     Rend le compte connecté disponible dans toutes les pages (menu).
 
-    Hypothèses : aucune (la requête servira à lire la session plus tard).
+    Hypothèses : aucune. FastAPI donne toujours la requête à cette fonction ;
+    elle n'est pas utilisée ici et servira à lire la session plus tard.
     Retourne : un dictionnaire ajouté au contexte de chaque page.
     """
     return {"compte": lire_compte()}
@@ -195,36 +197,6 @@ def changer_parametres() -> RedirectResponse:
     Retourne : une redirection vers les paramètres, avec un message.
     """
     return RedirectResponse("/parametres?info=demonstration", status_code=303)
-
-
-@app.get("/accueil", response_class=HTMLResponse)
-def afficher_accueil(request: Request) -> HTMLResponse:
-    """
-    Affiche la page accueil.html d'origine du squelette.
-
-    Hypothèses : le fichier accueil.html existe dans DOSSIER_PAGES.
-    Retourne : la page HTML d'accueil d'origine.
-    """
-    return pages.TemplateResponse(
-        request=request,
-        name="accueil.html",
-        context={"titre": "Accueil"},
-    )
-
-
-@app.get("/base", response_class=HTMLResponse)
-def afficher_base(request: Request) -> HTMLResponse:
-    """
-    Affiche la page modèle base.html d'origine, vide sans autre page.
-
-    Hypothèses : le fichier base.html existe dans DOSSIER_PAGES.
-    Retourne : la page HTML modèle d'origine.
-    """
-    return pages.TemplateResponse(
-        request=request,
-        name="base.html",
-        context={"titre": "Base"},
-    )
 
 
 def lancer_site() -> None:

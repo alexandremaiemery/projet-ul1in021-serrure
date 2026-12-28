@@ -91,6 +91,14 @@ def lister_rythmes(tri: str, ordre: str) -> list[dict]:
     """
 
     def lire_cle(rythme: dict) -> str | int | float:
+        """
+        Donne la valeur d'un rythme qui sert à le classer.
+
+        Les textes sont comparés sans tenir compte des majuscules.
+
+        Hypothèses : le rythme est complété et tri est une de ses clés.
+        Retourne : la valeur du champ de tri.
+        """
         valeur = rythme[tri]
         return valeur.casefold() if isinstance(valeur, str) else valeur
 
