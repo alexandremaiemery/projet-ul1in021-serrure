@@ -8,7 +8,7 @@ Résultat attendu : le message « Tous les tests de la détection passent. »
 Auteur : Alexandre MAI--EMERY
 """
 
-from src.serrure.detection import analyser_mesure
+from src.serrure.detection import analyser_mesure, calculer_reference_et_seuil
 
 
 def test_analyser_mesure() -> None:
@@ -92,6 +92,25 @@ def test_vibration_longue() -> None:
     assert resultat is False
 
 
+def test_reference_et_seuil() -> None:
+    """
+    Vérifie la référence et le seuil calculés à partir de mesures au repos.
+
+    Hypothèses : aucune.
+    Retourne : rien.
+    """
+    reference, seuil = calculer_reference_et_seuil(
+        [1.02, 1.04, 1.03, 1.03, 1.02, 1.04]
+    )
+    assert abs(reference - 1.03) < 0.000001
+    assert abs(seuil - 0.05) < 0.000001
+
+    reference, seuil = calculer_reference_et_seuil([1.030, 1.031, 1.029])
+    assert abs(reference - 1.030) < 0.000001
+    assert abs(seuil - 0.02) < 0.000001
+
+
 test_analyser_mesure()
 test_vibration_longue()
+test_reference_et_seuil()
 print("Tous les tests de la détection passent.")

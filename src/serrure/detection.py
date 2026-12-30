@@ -1,13 +1,22 @@
 """
 Détection des frappes au fil des lectures de l'accéléromètre.
 
-Le module contient la fonction analyser_mesure, qui traite une lecture à la
-fois et dit si une nouvelle frappe commence.
+Le module mesure la boîte au repos, en déduit la norme de référence et le
+seuil, puis dit pour chaque lecture si une nouvelle frappe commence.
 
-Branchement : aucun, la fonction ne fait que des calculs.
+Branchement : accéléromètre ADXL345 sur un port I2C du HAT, utilisé seulement
+par mesurer_repos ; les autres fonctions ne font que des calculs.
 Documentation : règle reprise de detecter_frappes (tests/essai_frappes.py).
 Auteur : Alexandre MAI--EMERY
 """
+
+from time import monotonic
+
+from src.capteurs.accelerometre import Accelerometre, calculer_norme
+
+DUREE_REPOS: int = 2  # en secondes
+SEUIL_MINIMAL: float = 0.02  # en g
+FACTEUR_SEUIL: float = 5.0  # facteur multiplicatif du bruit maximal
 
 
 def analyser_mesure(
@@ -37,3 +46,36 @@ def analyser_mesure(
             return (True, instant)
         return (False, instant)
     return (False, dernier_depassement)
+
+
+def mesurer_repos(accelerometre: Accelerometre) -> list[float]:
+    """
+    Lit la norme de l'accélération pendant DUREE_REPOS secondes.
+
+    Hypothèses : l'accéléromètre est branché et la boîte reste immobile
+    pendant toute la mesure.
+    Retourne : la liste des normes lues, en g.
+    """
+    fin = monotonic() + DUREE_REPOS
+    normes: list[float] = []
+    while monotonic() < fin:
+        x, y, z = accelerometre.lire()
+        norme = calculer_norme(x, y, z)
+        normes.append(norme)
+    return normes
+
+
+def calculer_reference_et_seuil(normes: list[float]) -> tuple[float, float]:
+    """
+    Calcule la norme de référence et le seuil à partir d'une suite de mesures.
+
+    Hypothèses : normes est une liste non vide de normes en g, mesurées au
+    repos.
+    Retourne : un tuple (norme de référence, seuil), en g.
+    """
+    reference = sum(normes) / len(normes)
+    bruits = [abs(norme - reference) for norme in normes]
+    bruit = max(bruits)
+    seuil = bruit * FACTEUR_SEUIL
+    # Un capteur très calme donnerait un seuil trop sensible.
+    return reference, max(seuil, SEUIL_MINIMAL)
