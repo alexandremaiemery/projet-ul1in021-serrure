@@ -2,10 +2,10 @@
 Détection des frappes au fil des lectures de l'accéléromètre.
 
 Le module mesure la boîte au repos, en déduit la norme de référence et le
-seuil, puis dit pour chaque lecture si une nouvelle frappe commence.
+seuil, puis écoute un rythme et note l'instant de chaque frappe.
 
 Branchement : accéléromètre ADXL345 sur un port I2C du HAT, utilisé seulement
-par mesurer_repos ; les autres fonctions ne font que des calculs.
+par mesurer_repos et ecouter_frappes ; les autres fonctions calculent.
 Documentation : règle reprise de detecter_frappes (tests/essai_frappes.py).
 Auteur : Alexandre MAI--EMERY
 """
@@ -17,6 +17,9 @@ from src.capteurs.accelerometre import Accelerometre, calculer_norme
 DUREE_REPOS: int = 2  # en secondes
 SEUIL_MINIMAL: float = 0.02  # en g
 FACTEUR_SEUIL: float = 5.0  # facteur multiplicatif du bruit maximal
+DELAI_ENTRE_FRAPPES: float = 0.08  # en secondes
+# Durée d'écoute après la première frappe : un rythme dure au plus 10 s.
+DUREE_MAXIMALE: float = 10.5  # en secondes
 
 
 def analyser_mesure(
@@ -79,3 +82,48 @@ def calculer_reference_et_seuil(normes: list[float]) -> tuple[float, float]:
     seuil = bruit * FACTEUR_SEUIL
     # Un capteur très calme donnerait un seuil trop sensible.
     return reference, max(seuil, SEUIL_MINIMAL)
+
+
+def ecoute_terminee(instant: float, instants: list[float]) -> bool:
+    """
+    Indique si l'écoute d'un rythme est terminée.
+
+    L'écoute se termine DUREE_MAXIMALE secondes après la première frappe. Tant
+    qu'aucune frappe n'est détectée, elle continue.
+
+    Hypothèses : instant est en secondes ; instants contient les instants des
+    frappes déjà détectées, dans l'ordre, mesurés avec la même horloge.
+    Retourne : True si l'écoute est terminée, False sinon.
+    """
+    if not instants:
+        return False
+    return instant - instants[0] >= DUREE_MAXIMALE
+
+
+def ecouter_frappes(
+    accelerometre: Accelerometre, reference: float, seuil: float
+) -> list[float]:
+    """
+    Écoute les frappes d'un rythme et note l'instant de chacune.
+
+    La fonction attend la première frappe sans limite de temps, puis écoute
+    pendant DUREE_MAXIMALE secondes.
+
+    Hypothèses : l'accéléromètre est branché ; la boîte ne bouge pas en dehors
+    des frappes ; reference et seuil viennent de calculer_reference_et_seuil.
+    Retourne : la liste des instants des frappes, en secondes.
+    """
+    # Valeur assez ancienne pour que la première frappe soit détectée.
+    dernier_depassement = -1.0
+    instants: list[float] = []
+    instant = monotonic()
+    while not ecoute_terminee(instant, instants):
+        x, y, z = accelerometre.lire()
+        instant = monotonic()
+        ecart = abs(calculer_norme(x, y, z) - reference)
+        nouvelle_frappe, dernier_depassement = analyser_mesure(
+            instant, ecart, seuil, DELAI_ENTRE_FRAPPES, dernier_depassement
+        )
+        if nouvelle_frappe:
+            instants.append(instant)
+    return instants

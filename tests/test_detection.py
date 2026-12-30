@@ -8,7 +8,11 @@ Résultat attendu : le message « Tous les tests de la détection passent. »
 Auteur : Alexandre MAI--EMERY
 """
 
-from src.serrure.detection import analyser_mesure, calculer_reference_et_seuil
+from src.serrure.detection import (
+    analyser_mesure,
+    calculer_reference_et_seuil,
+    ecoute_terminee,
+)
 
 
 def test_analyser_mesure() -> None:
@@ -110,7 +114,21 @@ def test_reference_et_seuil() -> None:
     assert abs(seuil - 0.02) < 0.000001
 
 
+def test_ecoute_terminee() -> None:
+    """
+    Vérifie la condition d'arrêt de l'écoute dans quatre situations.
+
+    Hypothèses : aucune.
+    Retourne : rien.
+    """
+    assert not ecoute_terminee(100.0, [])
+    assert not ecoute_terminee(105.0, [100.0])
+    assert ecoute_terminee(110.5, [100.0])
+    assert ecoute_terminee(112.0, [100.0, 108.0])
+
+
 test_analyser_mesure()
 test_vibration_longue()
 test_reference_et_seuil()
+test_ecoute_terminee()
 print("Tous les tests de la détection passent.")
