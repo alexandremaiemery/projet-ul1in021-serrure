@@ -19,8 +19,11 @@ def ajouter_commande(type_commande: str, chemin: str = CHEMIN_BASE) -> None:
     """
     Ajoute une commande en attente, avec la date et l'heure actuelles.
 
-    Hypothèses : la base et ses tables existent (preparer_base) ;
-    type_commande vaut "ouvrir".
+    Paramètres :
+    - type_commande : nature de la commande ;
+    - chemin : fichier de la base, CHEMIN_BASE par défaut.
+    Hypothèses : la base et ses tables existent (preparer_base) ; type_commande
+    vaut "ouvrir".
     Retourne : rien.
     """
     date_heure = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -37,6 +40,8 @@ def lire_commandes_en_attente(chemin: str = CHEMIN_BASE) -> list[dict]:
     """
     Lit les commandes en attente, de la plus ancienne à la plus récente.
 
+    Paramètres :
+    - chemin : fichier de la base, CHEMIN_BASE par défaut.
     Hypothèses : la base et ses tables existent (preparer_base).
     Retourne : la liste des commandes (dictionnaires dont les clés sont les
     noms des colonnes), vide s'il n'y en a pas.
@@ -65,8 +70,11 @@ def marquer_commande_faite(
     """
     Passe une commande au statut "faite", pour ne pas l'exécuter deux fois.
 
-    Hypothèses : la base et ses tables existent (preparer_base) ;
-    id_commande vient de lire_commandes_en_attente.
+    Paramètres :
+    - id_commande : identifiant de la commande dans la table ;
+    - chemin : fichier de la base, CHEMIN_BASE par défaut.
+    Hypothèses : la base et ses tables existent (preparer_base) ; id_commande
+    vient de lire_commandes_en_attente.
     Retourne : rien.
     """
     connexion = sqlite3.connect(chemin)

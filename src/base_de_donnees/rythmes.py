@@ -21,8 +21,10 @@ def convertir_rythme(ligne: tuple) -> dict:
     """
     Transforme une ligne de la table rythmes en dictionnaire.
 
-    Hypothèses : ligne contient les six colonnes de la table, dans l'ordre
-    id, nom, bpm, nombre_mesures, frappes, tolerance_ms.
+    Paramètres :
+    - ligne : ligne lue dans la table rythmes.
+    Hypothèses : ligne contient les six colonnes de la table, dans l'ordre id,
+    nom, bpm, nombre_mesures, frappes, tolerance_ms.
     Retourne : un dictionnaire dont les clés sont les noms des colonnes.
     """
     return {
@@ -46,6 +48,13 @@ def ajouter_rythme(
     """
     Ajoute un rythme dans la base.
 
+    Paramètres :
+    - nom : nom du rythme ;
+    - bpm : tempo, en battements par minute ;
+    - nombre_mesures : nombre de mesures du rythme ;
+    - frappes : positions des frappes en doubles-croches ;
+    - tolerance_ms : écart accepté pour chaque intervalle, en millisecondes ;
+    - chemin : fichier de la base, CHEMIN_BASE par défaut.
     Hypothèses : la base et ses tables existent (preparer_base) ; les valeurs
     sont déjà vérifiées ; frappes est un texte de positions séparées par des
     virgules ("0,4,8,12").
@@ -67,6 +76,8 @@ def lire_rythmes(chemin: str = CHEMIN_BASE) -> list[dict]:
     """
     Lit tous les rythmes de la base, dans l'ordre d'ajout.
 
+    Paramètres :
+    - chemin : fichier de la base, CHEMIN_BASE par défaut.
     Hypothèses : la base et ses tables existent (preparer_base).
     Retourne : la liste des rythmes, vide s'il n'y en a pas.
     """
@@ -83,6 +94,9 @@ def lire_rythme(id_rythme: int, chemin: str = CHEMIN_BASE) -> dict | None:
     """
     Lit un seul rythme, choisi par son identifiant.
 
+    Paramètres :
+    - id_rythme : identifiant du rythme dans la table ;
+    - chemin : fichier de la base, CHEMIN_BASE par défaut.
     Hypothèses : la base et ses tables existent (preparer_base).
     Retourne : le rythme, ou None s'il n'existe pas.
     """
@@ -112,6 +126,11 @@ def modifier_rythme(
 
     Si aucun rythme n'a cet identifiant, la base ne change pas.
 
+    Paramètres :
+    - id_rythme : identifiant du rythme à modifier ;
+    - nom, bpm, nombre_mesures, frappes, tolerance_ms : nouvelles valeurs,
+      comme pour ajouter_rythme ;
+    - chemin : fichier de la base, CHEMIN_BASE par défaut.
     Hypothèses : les mêmes que pour ajouter_rythme.
     Retourne : rien.
     """
@@ -132,6 +151,9 @@ def supprimer_rythme(id_rythme: int, chemin: str = CHEMIN_BASE) -> None:
     Si aucun rythme n'a cet identifiant, la base ne change pas. Le journal
     garde le nom des rythmes supprimés.
 
+    Paramètres :
+    - id_rythme : identifiant du rythme à supprimer ;
+    - chemin : fichier de la base, CHEMIN_BASE par défaut.
     Hypothèses : la base et ses tables existent (preparer_base).
     Retourne : rien.
     """

@@ -24,6 +24,11 @@ def ajouter_evenement(
     """
     Ajoute un événement au journal, avec la date et l'heure actuelles.
 
+    Paramètres :
+    - type_evenement : nature de l'événement ;
+    - resultat : issue de l'événement ;
+    - nom_rythme : nom du rythme reconnu, None sinon ;
+    - chemin : fichier de la base, CHEMIN_BASE par défaut.
     Hypothèses : la base et ses tables existent (preparer_base) ;
     type_evenement vaut "tentative", "connexion", "ouverture_site" ou
     "fermeture" ; resultat vaut "accepte" ou "refuse" ; nom_rythme est donné
@@ -45,6 +50,8 @@ def lire_evenements(chemin: str = CHEMIN_BASE) -> list[dict]:
     """
     Lit tous les événements du journal, du plus récent au plus ancien.
 
+    Paramètres :
+    - chemin : fichier de la base, CHEMIN_BASE par défaut.
     Hypothèses : la base et ses tables existent (preparer_base).
     Retourne : la liste des événements (dictionnaires dont les clés sont les
     noms des colonnes), vide s'il n'y en a pas.
