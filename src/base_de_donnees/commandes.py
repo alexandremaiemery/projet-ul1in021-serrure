@@ -35,8 +35,7 @@ def ajouter_commande(type_commande: str, chemin: str = CHEMIN_BASE) -> None:
 
 def lire_commandes_en_attente(chemin: str = CHEMIN_BASE) -> list[dict]:
     """
-    Lit les commandes pas encore faites, de la plus ancienne à la plus
-    récente.
+    Lit les commandes en attente, de la plus ancienne à la plus récente.
 
     Hypothèses : la base et ses tables existent (preparer_base).
     Retourne : la liste des commandes (dictionnaires dont les clés sont les

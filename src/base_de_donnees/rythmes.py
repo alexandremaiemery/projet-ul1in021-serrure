@@ -9,6 +9,9 @@ Documentation : https://docs.python.org/3/library/sqlite3.html
 Auteur : Tony VAN HYFTE
 """
 
+# Un rythme a autant de valeurs que la table a de colonnes : pylint ne
+# doit pas signaler le nombre de paramètres dans ce fichier.
+# pylint: disable=too-many-arguments,too-many-positional-arguments
 import sqlite3
 
 from src.configuration import CHEMIN_BASE
