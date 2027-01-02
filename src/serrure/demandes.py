@@ -27,6 +27,8 @@ def ouverture_demandee(chemin: str = CHEMIN_BASE) -> bool:
     Toutes les demandes lues sont marquées comme faites : chacune ne compte
     qu'une fois.
 
+    Paramètres :
+    - chemin : fichier de la base, CHEMIN_BASE par défaut.
     Hypothèses : la base et ses tables existent (preparer_base).
     Retourne : True s'il y avait au moins une demande, False sinon.
     """

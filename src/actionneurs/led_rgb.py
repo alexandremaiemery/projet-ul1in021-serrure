@@ -22,16 +22,20 @@ from RPi import GPIO
 
 # Broches BCM du port D26 : fil jaune (CI, horloge) et fil blanc (DI,
 # données).
-BROCHE_HORLOGE = 26
-BROCHE_DONNEES = 27
+BROCHE_HORLOGE: int = 26
+BROCHE_DONNEES: int = 27
 # Pause entre deux changements d'état des broches, en secondes.
-PAUSE = 0.0001
+PAUSE: float = 0.0001
 
 
 def calculer_prefixe(rouge: int, vert: int, bleu: int) -> int:
     """
     Calcule l'octet de contrôle envoyé avant une couleur.
 
+    Paramètres :
+    - rouge : intensité du rouge ;
+    - vert : intensité du vert ;
+    - bleu : intensité du bleu.
     Hypothèses : rouge, vert et bleu sont des entiers entre 0 et 255.
     Retourne : l'octet de contrôle, entre 192 et 255 : deux bits à 1, puis
     l'inverse des deux bits de poids fort du bleu, du vert et du rouge.
@@ -62,8 +66,11 @@ class LedRgb:
         """
         Configure les broches de l'horloge et des données de la LED.
 
-        Hypothèses : horloge et donnees sont les numéros BCM des deux
-        broches du port où le câble IN de la LED est branché.
+        Paramètres :
+        - horloge : numéro BCM de la broche de l'horloge (fil jaune, CI) ;
+        - donnees : numéro BCM de la broche des données (fil blanc, DI).
+        Hypothèses : les deux broches sont celles du port où le câble IN de la
+        LED est branché.
         Retourne : rien.
         """
         # Mémorise les numéros de broches pour les autres méthodes.
@@ -91,8 +98,9 @@ class LedRgb:
         """
         Envoie un bit à la LED.
 
-        Hypothèses : bit vaut 0 ou 1 ; les broches sont configurées en
-        sortie.
+        Paramètres :
+        - bit : valeur du bit à envoyer.
+        Hypothèses : bit vaut 0 ou 1 ; les broches sont configurées en sortie.
         Retourne : rien.
         """
         # Pose le bit sur le fil de données ; la LED ne le lit pas encore.
@@ -109,6 +117,8 @@ class LedRgb:
         """
         Envoie un octet à la LED, bit de poids fort en premier.
 
+        Paramètres :
+        - octet : valeur de l'octet à envoyer.
         Hypothèses : octet est un entier entre 0 et 255 ; les broches sont
         configurées en sortie.
         Retourne : rien.
@@ -123,8 +133,12 @@ class LedRgb:
         """
         Allume la LED avec la couleur donnée.
 
-        Hypothèses : rouge, vert et bleu sont des entiers entre 0 et 255 ;
-        les broches sont configurées en sortie.
+        Paramètres :
+        - rouge : intensité du rouge ;
+        - vert : intensité du vert ;
+        - bleu : intensité du bleu.
+        Hypothèses : rouge, vert et bleu sont des entiers entre 0 et 255 ; les
+        broches sont configurées en sortie.
         Retourne : rien.
         """
         # Début de trame : 4 octets à 0.

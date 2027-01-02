@@ -3,10 +3,10 @@ Essai de l'accéléromètre : affiche 10 lectures et la norme de chacune.
 
 Branchement : accéléromètre sur un port I2C du HAT.
 Documentation : voir src/capteurs/accelerometre.py.
+Auteur : Alexandre MAI--EMERY
 Lancement : sur le Pi, depuis la racine du dépôt,
 python -m tests.essai_accelerometre
 Résultat attendu : capteur immobile, une norme proche de 1 g.
-Auteur : Alexandre MAI--EMERY
 """
 
 import time
@@ -14,8 +14,8 @@ import time
 from src.capteurs.accelerometre import Accelerometre, calculer_norme
 
 # Nombre de lectures affichées et pause entre deux lectures, en secondes.
-NOMBRE_DE_LECTURES = 10
-PAUSE_ENTRE_LECTURES = 0.1
+NOMBRE_DE_LECTURES: int = 10
+PAUSE_ENTRE_LECTURES: float = 0.1
 
 
 def lancer_essai() -> None:

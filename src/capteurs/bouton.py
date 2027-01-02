@@ -14,7 +14,7 @@ Auteur : Alexandre MAI--EMERY
 from RPi import GPIO
 
 # Broche BCM du fil de signal (port D24).
-BROCHE_BOUTON = 24
+BROCHE_BOUTON: int = 24
 
 
 class Bouton:
@@ -29,8 +29,9 @@ class Bouton:
         """
         Configure la broche du bouton.
 
-        Hypothèses : broche est le numéro BCM de la broche où le fil de
-        signal du bouton est branché.
+        Paramètres :
+        - broche : numéro BCM de la broche du fil de signal du bouton.
+        Hypothèses : aucune.
         Retourne : rien.
         """
         # Mémorise le numéro de broche pour les autres méthodes.

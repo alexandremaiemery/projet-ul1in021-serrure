@@ -20,6 +20,9 @@ def calculer_statut(statut_boite: str, bouton_appuye: bool) -> str:
     """
     Détermine le nouveau statut de la boîte.
 
+    Paramètres :
+    - statut_boite : statut actuel de la boîte ;
+    - bouton_appuye : True si le bouton est appuyé, False sinon.
     Hypothèses : statut_boite vaut STATUT_VERROUILLEE ou STATUT_OUVERTE.
     Retourne : le nouveau statut.
     """

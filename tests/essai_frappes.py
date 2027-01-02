@@ -7,11 +7,11 @@ détectées et les compare au nombre de frappes réellement faites.
 
 Branchement : accéléromètre sur un port I2C du HAT, fixé sous le couvercle.
 Documentation : voir src/capteurs/accelerometre.py.
+Auteur : Alexandre MAI--EMERY
 Lancement : sur le Pi, depuis la racine du dépôt, boîte fermée et immobile,
 python -m tests.essai_frappes
 Résultat attendu : autant de frappes détectées que de frappes faites, et
 aucune frappe détectée pendant une série sans frappe.
-Auteur : Alexandre MAI--EMERY
 """
 
 import time
@@ -19,17 +19,17 @@ import time
 from src.capteurs.accelerometre import Accelerometre, calculer_norme
 
 # Nombre de séries, durée du repos et durée d'une série, en secondes.
-NOMBRE_DE_SERIES = 4
-DUREE_REPOS = 2.0
-DUREE_SERIE = 10.0
+NOMBRE_DE_SERIES: int = 4
+DUREE_REPOS: float = 2.0
+DUREE_SERIE: float = 10.0
 # Seuil de frappe = MULTIPLICATEUR_BRUIT × bruit au repos, sans descendre
 # sous SEUIL_MINIMUM (en g).
-MULTIPLICATEUR_BRUIT = 5
-SEUIL_MINIMUM = 0.02
+MULTIPLICATEUR_BRUIT: int = 5
+SEUIL_MINIMUM: float = 0.02
 # Temps de calme, en secondes, avant d'accepter une nouvelle frappe. Il doit
 # rester plus court que l'intervalle le plus court d'un rythme : une
 # double-croche à 120 BPM, soit 0,125 s (règles de analyse.md).
-DELAI_ENTRE_FRAPPES = 0.08
+DELAI_ENTRE_FRAPPES: float = 0.08
 
 
 def mesurer_repos(
@@ -38,8 +38,11 @@ def mesurer_repos(
     """
     Mesure la référence et le bruit de l'accéléromètre au repos.
 
-    Hypothèses : la boîte ne bouge pas pendant la mesure ; duree est un
-    nombre de secondes strictement positif.
+    Paramètres :
+    - accelerometre : capteur des frappes ;
+    - duree : temps de la mesure, en secondes.
+    Hypothèses : la boîte ne bouge pas pendant la mesure ; duree est
+    strictement positive.
     Retourne : un tuple (référence, bruit, nombre de lectures) : la moyenne
     des normes, le plus grand écart à cette moyenne et le nombre de
     lectures faites.
@@ -62,8 +65,11 @@ def enregistrer_serie(
     """
     Lit l'accéléromètre en continu pendant une série.
 
-    Hypothèses : reference est la norme au repos, en g ; duree est un
-    nombre de secondes strictement positif.
+    Paramètres :
+    - accelerometre : capteur des frappes ;
+    - reference : norme de l'accélération au repos, en g ;
+    - duree : temps de la série, en secondes.
+    Hypothèses : duree est strictement positive.
     Retourne : la liste des mesures, chacune sous la forme (instant en
     secondes depuis le début, écart en g entre la norme et la référence).
     """
@@ -87,8 +93,13 @@ def detecter_frappes(
     Une frappe commence par un écart supérieur au seuil, après au moins
     delai secondes sans écart supérieur au seuil.
 
-    Hypothèses : mesures est triée par instant croissant ; seuil et delai
-    sont strictement positifs.
+    Paramètres :
+    - mesures : mesures de la série, sous la forme (instant en secondes, écart
+      en g) ;
+    - seuil : écart à partir duquel une mesure compte, en g ;
+    - delai : temps minimal sans dépassement entre deux frappes, en secondes.
+    Hypothèses : mesures est triée par instant croissant ; seuil et delai sont
+    strictement positifs.
     Retourne : la liste des frappes, chacune sous la forme [instant de la
     frappe, plus grand écart de la frappe].
     """
@@ -117,6 +128,10 @@ def afficher_resultats(
     Pour chaque frappe, affiche son instant, son pic et l'intervalle avec la
     frappe précédente.
 
+    Paramètres :
+    - mesures : mesures de la série, rendues par enregistrer_serie ;
+    - frappes : frappes de la série, rendues par detecter_frappes ;
+    - bruit : plus grand écart au repos, en g.
     Hypothèses : mesures et frappes viennent de la même série ; bruit est
     positif ou nul.
     Retourne : rien.

@@ -94,4 +94,5 @@ Pour ajouter une page :
 
 Les routes dont la docstring commence par « Provisoire » n'enregistrent rien.
 Quand une route devient réelle, retirer `?info=demonstration` de son adresse
-de retour, qui affiche le message « Site en démonstration ».
+de retour, qui affiche le message « Cette action n'est pas encore
+disponible : rien n'a été enregistré. ».

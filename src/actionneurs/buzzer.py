@@ -17,9 +17,9 @@ import time
 from RPi import GPIO
 
 # Broche BCM du fil de signal (port D22).
-BROCHE_BUZZER = 22
+BROCHE_BUZZER: int = 22
 # Durée d'un bip par défaut, en secondes.
-DUREE_BIP = 0.5
+DUREE_BIP: float = 0.5
 
 
 class Buzzer:
@@ -34,8 +34,9 @@ class Buzzer:
         """
         Configure la broche du buzzer.
 
-        Hypothèses : broche est le numéro BCM de la broche où le fil de
-        signal du buzzer est branché.
+        Paramètres :
+        - broche : numéro BCM de la broche du fil de signal du buzzer.
+        Hypothèses : aucune.
         Retourne : rien.
         """
         # Mémorise le numéro de broche pour les autres méthodes.
@@ -63,8 +64,10 @@ class Buzzer:
         """
         Fait sonner le buzzer pendant la durée donnée.
 
-        Hypothèses : duree est un nombre positif de secondes ; la broche a
-        été configurée en sortie par __init__.
+        Paramètres :
+        - duree : temps pendant lequel le buzzer sonne, en secondes.
+        Hypothèses : duree est positive ; la broche a été configurée en sortie
+        par __init__.
         Retourne : rien.
         """
         # Allume le buzzer, attend, puis l'éteint.

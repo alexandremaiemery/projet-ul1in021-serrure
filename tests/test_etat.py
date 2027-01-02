@@ -9,7 +9,7 @@ Documentation : https://docs.python.org/3/library/tempfile.html
 Auteur : Alexandre MAI--EMERY
 Lancement : python -m tests.test_etat (depuis la racine du dépôt)
 Résultat attendu : le message « Tous les tests de l'état passent. » ;
-sinon, une erreur indique le test qui échoue.
+sinon, une AssertionError indique le test qui échoue.
 """
 
 import os

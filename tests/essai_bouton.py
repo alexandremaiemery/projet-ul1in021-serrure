@@ -3,11 +3,11 @@ Essai du bouton : affiche l'état du bouton à chaque changement.
 
 Branchement : bouton sur le port numérique D24 du HAT.
 Documentation : voir src/capteurs/bouton.py.
+Auteur : Alexandre MAI--EMERY
 Lancement : sur le Pi, depuis la racine du dépôt,
 python -m tests.essai_bouton ; arrêt avec Ctrl + C.
 Résultat attendu : « Bouton appuyé. » à chaque appui, « Bouton relâché. »
 à chaque relâchement, même pour un appui bref.
-Auteur : Alexandre MAI--EMERY
 """
 
 import time
@@ -16,7 +16,7 @@ from src.capteurs.bouton import Bouton
 
 # Pause entre deux lectures, en secondes : un appui plus court passerait
 # inaperçu entre deux lectures.
-PAUSE_ENTRE_LECTURES = 0.01
+PAUSE_ENTRE_LECTURES: float = 0.01
 
 
 def lancer_essai() -> None:

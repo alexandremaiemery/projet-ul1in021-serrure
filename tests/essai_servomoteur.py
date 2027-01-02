@@ -4,11 +4,11 @@ Essai du servomoteur FS90 : enchaîne les positions 60, 40 et 80 degrés.
 Branchement : fil de commande sur la broche GPIO 14 (broche physique 8),
 servomoteur alimenté en 5 V (broches 4 et 6).
 Documentation : voir src/actionneurs/servomoteur.py.
+Auteur : Alexandre MAI--EMERY
 Lancement : sur le Pi, depuis la racine du dépôt,
 python -m tests.essai_servomoteur ; arrêt avec Ctrl + C.
 Résultat attendu : le servomoteur tourne de 20 degrés dans un sens, encore
 20 degrés, puis revient de 40 degrés dans l'autre sens, en boucle.
-Auteur : Alexandre MAI--EMERY
 """
 
 import time
@@ -16,8 +16,8 @@ import time
 from src.actionneurs.servomoteur import Servomoteur
 
 # Positions essayées, en degrés, et pause entre deux séries, en secondes.
-POSITIONS = [60, 40, 80]
-PAUSE_ENTRE_SERIES = 0.5
+POSITIONS: list[int] = [60, 40, 80]
+PAUSE_ENTRE_SERIES: float = 0.5
 
 
 def lancer_essai() -> None:

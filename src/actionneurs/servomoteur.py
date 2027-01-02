@@ -18,23 +18,30 @@ import time
 from RPi import GPIO
 
 # Broche BCM du fil de commande (broche physique 8).
-BROCHE_SERVOMOTEUR = 14
+BROCHE_SERVOMOTEUR: int = 14
 # Fréquence du signal PWM, en hertz : une impulsion toutes les 20 ms.
-FREQUENCE = 50
+FREQUENCE: int = 50
 # Angles extrêmes acceptés, en degrés.
-ANGLE_MINIMUM = 0
-ANGLE_MAXIMUM = 120
+ANGLE_MINIMUM: int = 0
+ANGLE_MAXIMUM: int = 120
+# Rapport cyclique à 0 degré, en pourcentage : impulsion de 0,9 ms sur une
+# période de 20 ms (fiche du FS90).
+RAPPORT_CYCLIQUE_MINIMUM: float = 4.5
+# Chaque degré ajoute 0,01 ms, soit 0,05 % : 20 degrés par point de
+# pourcentage.
+DEGRES_PAR_POURCENT: int = 20
 # Temps laissé au servomoteur pour atteindre une position, en secondes.
-DUREE_MOUVEMENT = 0.5
+DUREE_MOUVEMENT: float = 0.5
 
 
 def calculer_rapport_cyclique(angle: int) -> float:
     """
     Convertit un angle en rapport cyclique du signal PWM.
 
-    Hypothèses : angle est un entier, en degrés ; un angle hors de
-    ANGLE_MINIMUM à ANGLE_MAXIMUM est ramené à la limite la plus proche,
-    pour ne pas pousser le servomoteur contre sa butée.
+    Paramètres :
+    - angle : position voulue du servomoteur, en degrés.
+    Hypothèses : un angle hors de ANGLE_MINIMUM à ANGLE_MAXIMUM est ramené à la
+    limite la plus proche, pour ne pas pousser le servomoteur contre sa butée.
     Retourne : le rapport cyclique en pourcentage, entre 4,5 (0 degré,
     impulsion de 0,9 ms) et 10,5 (120 degrés, impulsion de 2,1 ms).
     """
@@ -42,9 +49,7 @@ def calculer_rapport_cyclique(angle: int) -> float:
     # min garde au plus ANGLE_MAXIMUM.
     angle = max(angle, ANGLE_MINIMUM)
     angle = min(angle, ANGLE_MAXIMUM)
-    # Sur une période de 20 ms, 0,9 ms vaut 4,5 % ; chaque degré ajoute
-    # 0,01 ms, soit 0,05 % (1 / 20).
-    return 4.5 + angle / 20
+    return RAPPORT_CYCLIQUE_MINIMUM + angle / DEGRES_PAR_POURCENT
 
 
 class Servomoteur:
@@ -59,8 +64,9 @@ class Servomoteur:
         """
         Configure la broche du servomoteur et prépare le signal PWM.
 
-        Hypothèses : broche est le numéro BCM de la broche où le fil de
-        commande du servomoteur est branché.
+        Paramètres :
+        - broche : numéro BCM de la broche du fil de commande.
+        Hypothèses : aucune.
         Retourne : rien.
         """
         # Mémorise le numéro de broche pour les autres méthodes.
@@ -94,8 +100,10 @@ class Servomoteur:
         """
         Fait tourner le servomoteur jusqu'à l'angle donné.
 
-        Hypothèses : angle est un entier, en degrés, ramené entre 0 et 120
-        s'il en sort ; le signal PWM a été créé par __init__.
+        Paramètres :
+        - angle : position voulue du servomoteur, en degrés.
+        Hypothèses : un angle hors de ANGLE_MINIMUM à ANGLE_MAXIMUM est ramené
+        à la limite ; le signal PWM a été créé par __init__.
         Retourne : rien.
         """
         self.pwm.ChangeDutyCycle(calculer_rapport_cyclique(angle))

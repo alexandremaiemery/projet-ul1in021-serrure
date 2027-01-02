@@ -8,7 +8,8 @@ Branchement : aucun.
 Documentation : instruction assert de Python.
 https://docs.python.org/3/reference/simple_stmts.html#assert
 Auteur : Alexandre MAI--EMERY
-Lancement : python -m tests.test_accelerometre (depuis la racine du dépôt)
+Lancement : sur le Pi ou sur Mac (smbus2 ne fonctionne pas sous Windows),
+depuis la racine du dépôt, python -m tests.test_accelerometre
 Résultat attendu : le message « Tous les tests de l'accéléromètre
 passent. » ; sinon, une AssertionError indique le test qui échoue.
 """

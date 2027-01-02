@@ -194,6 +194,9 @@ Pas encore vérifié sur le matériel :
 Sécurité : le site est ouvert à toute personne du même réseau, qui peut créer
 ou supprimer un rythme.
 
+Commandes du site : la serrure ne traite que les commandes `ouvrir`. Une
+commande d'un autre type resterait « en_attente » dans la table `commandes`.
+
 ## Contributeurs
 
 - Alexandre MAI--EMERY, 21608357, MI7-A (@alexandremaiemery)

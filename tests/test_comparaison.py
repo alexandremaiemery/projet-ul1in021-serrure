@@ -6,8 +6,8 @@ Documentation : instruction assert de Python.
 https://docs.python.org/3/reference/simple_stmts.html#assert
 Auteur : Tony VAN HYFTE
 Lancement : python -m tests.test_comparaison (depuis la racine du dépôt)
-Résultat attendu : « Tous les tests de la comparaison passent. » ;
-sinon, une erreur indique le test qui échoue.
+Résultat attendu : le message « Tous les tests de la comparaison passent. » ;
+sinon, une AssertionError indique le test qui échoue.
 """
 
 from src.serrure.comparaison import calculer_intervalles, comparer_intervalles

@@ -13,8 +13,8 @@
     {% block menu %}{% include "menu.html" %}{% endblock %}
     <main class="page">
         {% if request.query_params.get("info") == "demonstration" %}
-        <p class="message" role="status">Site en démonstration : rien n'a été
-            enregistré, la base de données n'est pas encore branchée.</p>
+        <p class="message" role="status">Cette action n'est pas encore disponible :
+            rien n'a été enregistré.</p>
         {% endif %}
         {% block contenu %}{% endblock %}
     </main>
