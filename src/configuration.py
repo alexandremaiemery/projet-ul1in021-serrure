@@ -1,9 +1,10 @@
 """
 Réglages communs de la serrure et du site web.
 
-Description : regroupe en un seul endroit les valeurs réglables du projet
+Le module regroupe en un seul endroit les valeurs réglables du projet
 (adresse du site, chemins des dossiers et de la base). Les chemins sont
 relatifs : les programmes se lancent depuis la racine du dépôt.
+
 Branchement : aucun.
 Documentation : https://fastapi.tiangolo.com/advanced/templates/
 Auteur : Alexandre MAI--EMERY
