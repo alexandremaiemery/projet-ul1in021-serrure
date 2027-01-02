@@ -2,6 +2,7 @@
 Essai de l'accéléromètre : affiche 10 lectures et la norme de chacune.
 
 Branchement : accéléromètre sur un port I2C du HAT.
+Documentation : voir src/capteurs/accelerometre.py.
 Lancement : sur le Pi, depuis la racine du dépôt,
 python -m tests.essai_accelerometre
 Résultat attendu : capteur immobile, une norme proche de 1 g.

@@ -6,6 +6,7 @@ puis 10 s pendant lesquelles on tape. Le script compte les frappes
 détectées et les compare au nombre de frappes réellement faites.
 
 Branchement : accéléromètre sur un port I2C du HAT, fixé sous le couvercle.
+Documentation : voir src/capteurs/accelerometre.py.
 Lancement : sur le Pi, depuis la racine du dépôt, boîte fermée et immobile,
 python -m tests.essai_frappes
 Résultat attendu : autant de frappes détectées que de frappes faites, et

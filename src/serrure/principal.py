@@ -46,7 +46,7 @@ PAUSE_ENTRE_LECTURES: float = 0.01
 PAUSE_STABILISATION: float = 1.0
 
 # Mots écrits dans le journal, communs avec le site (voir
-# src/base_de_donnees/README.md).
+# doc/fonctionnement.md).
 EVENEMENT_TENTATIVE: str = "tentative"
 EVENEMENT_OUVERTURE_SITE: str = "ouverture_site"
 EVENEMENT_FERMETURE: str = "fermeture"

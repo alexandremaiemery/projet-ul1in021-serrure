@@ -1,12 +1,16 @@
 """
 Tests des fonctions de calcul de src/capteurs/accelerometre.py.
 
-Ces fonctions n'utilisent pas le capteur : les tests se lancent sur le Mac
-ou sur le Pi, depuis la racine du dépôt, avec
-python -m tests.test_accelerometre (le module smbus2 doit être installé).
+Ces fonctions n'utilisent pas le capteur, mais le module importe smbus2, qui
+ne fonctionne pas sous Windows : les tests se lancent sur le Pi ou sur Mac.
+
+Branchement : aucun.
+Documentation : instruction assert de Python.
+https://docs.python.org/3/reference/simple_stmts.html#assert
+Auteur : Alexandre MAI--EMERY
+Lancement : python -m tests.test_accelerometre (depuis la racine du dépôt)
 Résultat attendu : le message « Tous les tests de l'accéléromètre
 passent. » ; sinon, une AssertionError indique le test qui échoue.
-Auteur : Alexandre MAI--EMERY
 """
 
 from src.capteurs.accelerometre import assembler_deux_octets, calculer_norme

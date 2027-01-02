@@ -2,11 +2,14 @@
 Tests de la fonction creer_tables de src/base_de_donnees/creation.py.
 
 Les tests utilisent une base en mémoire (":memory:") : aucun fichier n'est
-créé. Ils se lancent sur n'importe quel ordinateur, depuis la racine du
-dépôt, avec python -m tests.test_creation_base
+créé.
+
+Branchement : aucun.
+Documentation : https://docs.python.org/3/library/sqlite3.html
+Auteur : Alexandre MAI--EMERY
+Lancement : python -m tests.test_creation_base (depuis la racine du dépôt)
 Résultat attendu : le message « Tous les tests de la base passent. » ;
 sinon, une AssertionError indique le test qui échoue.
-Auteur : Alexandre MAI--EMERY
 """
 
 import sqlite3

@@ -2,13 +2,12 @@
 Tests des fonctions de src/base_de_donnees/etat.py.
 
 Les tests utilisent une base dans un dossier temporaire, supprimé à la fin :
-la vraie base n'est pas modifiée. Ils se lancent sur n'importe quel
-ordinateur, depuis la racine du dépôt, avec python -m tests.test_etat
+la vraie base n'est pas modifiée.
 
 Branchement : aucun.
 Documentation : https://docs.python.org/3/library/tempfile.html
 Auteur : Alexandre MAI--EMERY
-Lancement : python -m tests.test_etat
+Lancement : python -m tests.test_etat (depuis la racine du dépôt)
 Résultat attendu : le message « Tous les tests de l'état passent. » ;
 sinon, une erreur indique le test qui échoue.
 """

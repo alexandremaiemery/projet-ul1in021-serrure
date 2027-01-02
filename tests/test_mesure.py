@@ -7,8 +7,9 @@ Branchement : aucun.
 Documentation : instruction assert de Python.
 https://docs.python.org/3/reference/simple_stmts.html#assert
 Auteur : Alexandre MAI--EMERY
-Lancement : python -m tests.test_mesure
-Résultat attendu : « Tous les tests de la mesure passent. »
+Lancement : python -m tests.test_mesure (depuis la racine du dépôt)
+Résultat attendu : « Tous les tests de la mesure passent. » ;
+sinon, une AssertionError indique le test qui échoue.
 """
 
 from src.serrure.mesure import mesurer_intervalles
@@ -19,7 +20,7 @@ def test_mesurer_intervalles() -> None:
     Vérifie les intervalles pour quatre frappes, aucune frappe et une seule.
 
     Hypothèses : aucune.
-    Retourne : rien.
+    Retourne : rien ; lève une AssertionError si un résultat est faux.
     """
     instants = [1.0, 1.5, 1.75, 2.75]
     intervalles_attendus = [500.0, 250.0, 1000.0]
