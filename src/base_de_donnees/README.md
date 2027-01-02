@@ -32,6 +32,8 @@ serrure. Les deux passent par la base pour échanger.
     `faite`). Écrite par le site, lue par la serrure.
   - `etat` : nom, valeur (par exemple `statut_boite`). Écrit par la
     serrure, lu par le site.
+  - `comptes` : id, nom, adresse_mail, empreinte, sel. Écrit et lu par le
+    site. Le mot de passe n'y est jamais.
 - Toute fonction ouvre la base, fait son travail, fait `commit` et ferme la
   base tout de suite : SQLite n'accepte qu'un seul écrivain à la fois
   (https://www.sqlite.org/lockingv3.html), il ne faut pas garder une

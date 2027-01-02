@@ -29,7 +29,7 @@ def lister_tables(connexion: sqlite3.Connection) -> list[str]:
 
 def test_creer_tables() -> None:
     """
-    Vérifie que les quatre tables existent après la création.
+    Vérifie que les cinq tables existent après la création.
 
     Hypothèses : aucune.
     Retourne : rien ; lève une AssertionError si un résultat est faux.
@@ -41,6 +41,7 @@ def test_creer_tables() -> None:
     assert "journal" in noms
     assert "commandes" in noms
     assert "etat" in noms
+    assert "comptes" in noms
     connexion.close()
 
 

@@ -1,9 +1,9 @@
 """
 Création des tables de la base SQLite du projet.
 
-Le module contient les instructions SQL des quatre tables (rythmes,
-journal, commandes, etat) et les fonctions qui les créent. Le site et le
-programme de la serrure échangent par ces tables : le site écrit les
+Le module contient les instructions SQL des cinq tables (rythmes,
+journal, commandes, etat, comptes) et les fonctions qui les créent. Le site
+et le programme de la serrure échangent par ces tables : le site écrit les
 commandes, la serrure les lit et écrit le journal et l'état de la boîte.
 
 Branchement : aucun.
@@ -61,17 +61,30 @@ CREATE TABLE IF NOT EXISTS etat (
 )
 """
 
+# Les comptes : le mot de passe n'est jamais enregistré, seulement son
+# empreinte et le sel qui a servi à la calculer (F10).
+CREATION_COMPTES = """
+CREATE TABLE IF NOT EXISTS comptes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    adresse_mail TEXT NOT NULL UNIQUE,
+    empreinte TEXT NOT NULL,
+    sel TEXT NOT NULL
+)
+"""
+
 INSTRUCTIONS_CREATION = (
     CREATION_RYTHMES,
     CREATION_JOURNAL,
     CREATION_COMMANDES,
     CREATION_ETAT,
+    CREATION_COMPTES,
 )
 
 
 def creer_tables(connexion: sqlite3.Connection) -> None:
     """
-    Crée les quatre tables dans la base reliée à la connexion.
+    Crée les cinq tables dans la base reliée à la connexion.
 
     Les tables qui existent déjà ne sont pas modifiées.
 
