@@ -3,7 +3,7 @@ Commande du Grove Buzzer v1.2.
 
 Le module contient la classe Buzzer, qui fait sonner le buzzer en mettant
 la broche de signal à HIGH (commande en tout ou rien, sans PWM). Le buzzer
-pourra doubler le signal de la LED RGB (F20).
+sonne quand une tentative est refusée, en plus de la LED RGB (F20).
 
 Branchement : port numérique D22 du Grove Base HAT (fil jaune = signal,
 broche 22).

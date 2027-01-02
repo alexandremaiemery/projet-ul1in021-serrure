@@ -8,13 +8,26 @@ séparé du site : les deux n'échangent que par la base de données.
 ## Qui fait quoi
 
 - Alex : détection des frappes (F1), mesure du rythme (F2), statut de la
-  boîte (F12), verrou (F4).
+  boîte (F12), verrou (F4), programme principal.
 - Tony : comparaison d'un rythme avec ceux enregistrés (F3), résultat sur
   la LED (F5), journal (F6, avec `src/base_de_donnees/`).
 - Axel : ouverture depuis le site (F16). Le site écrit une ligne dans la
   table `commandes`, et ce programme la lit toutes les secondes
   (`INTERVALLE_COMMANDES` dans `src/configuration.py`). La lecture côté
-  serrure est à voir avec Alex.
+  serrure est faite (`demandes.py`) ; il reste à écrire la commande côté
+  site.
+
+## Programme principal
+
+`principal.py` relie toutes les parties. Lancement sur le Pi, depuis la
+racine du dépôt (arrêt avec Ctrl + C) :
+
+    .venv/bin/python -m src.serrure.principal
+
+Le code de Tony pour F3 et F5 se branche dans `raccords.py`, et seulement
+là : chaque bloc « À FAIRE » dit ce que la fonction reçoit et ce qu'elle
+retourne. Ne pas changer le nom ni les paramètres de ces deux fonctions, car
+`principal.py` les appelle.
 
 ## Ce qu'il faut savoir
 
@@ -41,9 +54,9 @@ séparé du site : les deux n'échangent que par la base de données.
    `60000 / bpm / 4` millisecondes.
 3. Tester les deux sur son PC, dans `tests/test_*.py`, avec des listes de
    nombres.
-4. La LED (F5) et l'écriture dans le journal (F6) se font ensuite avec Alex,
-   sur le Pi. Les mots à écrire dans le journal sont dans
-   `src/base_de_donnees/README.md`.
+4. Compléter les deux fonctions de `raccords.py` : la comparaison (F3),
+   puis la LED (F5), à essayer ensuite avec Alex sur le Pi. L'écriture dans
+   le journal est déjà faite par `principal.py`.
 
 ## Règles
 

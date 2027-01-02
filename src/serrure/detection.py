@@ -13,6 +13,7 @@ Auteur : Alexandre MAI--EMERY
 from time import monotonic
 
 from src.capteurs.accelerometre import Accelerometre, calculer_norme
+from src.configuration import INTERVALLE_COMMANDES
 
 DUREE_REPOS: int = 2  # en secondes
 SEUIL_MINIMAL: float = 0.02  # en g
@@ -84,19 +85,23 @@ def calculer_reference_et_seuil(normes: list[float]) -> tuple[float, float]:
     return reference, max(seuil, SEUIL_MINIMAL)
 
 
-def ecoute_terminee(instant: float, instants: list[float]) -> bool:
+def ecoute_terminee(
+    instant: float, debut: float, instants: list[float]
+) -> bool:
     """
     Indique si l'écoute d'un rythme est terminée.
 
-    L'écoute se termine DUREE_MAXIMALE secondes après la première frappe. Tant
-    qu'aucune frappe n'est détectée, elle continue.
+    Sans frappe, l'écoute se termine INTERVALLE_COMMANDES secondes après son
+    début. Sinon, elle se termine DUREE_MAXIMALE secondes après la première
+    frappe.
 
-    Hypothèses : instant est en secondes ; instants contient les instants des
-    frappes déjà détectées, dans l'ordre, mesurés avec la même horloge.
+    Hypothèses : instant et debut sont en secondes ; instants contient les
+    instants des frappes déjà détectées, dans l'ordre ; tous sont mesurés
+    avec la même horloge.
     Retourne : True si l'écoute est terminée, False sinon.
     """
     if not instants:
-        return False
+        return instant - debut >= INTERVALLE_COMMANDES
     return instant - instants[0] >= DUREE_MAXIMALE
 
 
@@ -106,18 +111,22 @@ def ecouter_frappes(
     """
     Écoute les frappes d'un rythme et note l'instant de chacune.
 
-    La fonction attend la première frappe sans limite de temps, puis écoute
-    pendant DUREE_MAXIMALE secondes.
+    La fonction attend la première frappe pendant INTERVALLE_COMMANDES
+    secondes au plus, pour que le programme principal puisse lire les
+    commandes du site. Après une première frappe, elle écoute pendant
+    DUREE_MAXIMALE secondes.
 
     Hypothèses : l'accéléromètre est branché ; la boîte ne bouge pas en dehors
     des frappes ; reference et seuil viennent de calculer_reference_et_seuil.
-    Retourne : la liste des instants des frappes, en secondes.
+    Retourne : la liste des instants des frappes, en secondes, vide si
+    personne n'a frappé.
     """
     # Valeur assez ancienne pour que la première frappe soit détectée.
     dernier_depassement = -1.0
     instants: list[float] = []
-    instant = monotonic()
-    while not ecoute_terminee(instant, instants):
+    debut = monotonic()
+    instant = debut
+    while not ecoute_terminee(instant, debut, instants):
         x, y, z = accelerometre.lire()
         instant = monotonic()
         ecart = abs(calculer_norme(x, y, z) - reference)
