@@ -2,11 +2,15 @@
 Tests de la fonction calculer_prefixe de src/actionneurs/led_rgb.py.
 
 Le module led_rgb importe RPi.GPIO, qui n'existe que sur le Raspberry Pi :
-ces tests se lancent sur le Pi, depuis la racine du dépôt, avec
-python -m tests.test_led_rgb (la LED n'a pas besoin d'être branchée).
+ces tests se lancent sur le Pi.
+
+Branchement : aucun, la LED n'a pas besoin d'être branchée.
+Documentation : instruction assert de Python.
+https://docs.python.org/3/reference/simple_stmts.html#assert
+Auteur : Alexandre MAI--EMERY
+Lancement : python -m tests.test_led_rgb (depuis la racine du dépôt)
 Résultat attendu : le message « Tous les tests de la LED RGB passent. » ;
 sinon, une AssertionError indique le test qui échoue.
-Auteur : Alexandre MAI--EMERY
 """
 
 from src.actionneurs.led_rgb import calculer_prefixe

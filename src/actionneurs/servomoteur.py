@@ -1,5 +1,5 @@
 """
-Commande du servomoteur FS90 (FEETECH), qui servira de verrou (F4).
+Commande du servomoteur FS90 (FEETECH), qui sert de verrou (F4).
 
 Le module contient la classe Servomoteur, qui oriente le servomoteur par un
 signal PWM à 50 Hz, et la fonction calculer_rapport_cyclique, qui convertit

@@ -16,7 +16,7 @@ from src.base_de_donnees.commandes import (
 )
 from src.configuration import CHEMIN_BASE
 
-# Type de commande écrit par le site (voir src/base_de_donnees/README.md).
+# Type de commande écrit par le site (voir doc/fonctionnement.md).
 COMMANDE_OUVRIR: str = "ouvrir"
 
 

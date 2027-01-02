@@ -11,7 +11,7 @@ fichier, remplacer la ligne provisoire, puis supprimer le bloc « À FAIRE ».
 Le nom, les paramètres et le type de retour ne changent pas.
 
 Branchement : LED RGB, voir src/actionneurs/led_rgb.py.
-Documentation : src/serrure/README.md et src/base_de_donnees/README.md.
+Documentation : doc/fonctionnement.md.
 Auteur : Alexandre MAI--EMERY
 """
 

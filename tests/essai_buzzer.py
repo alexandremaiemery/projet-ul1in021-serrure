@@ -2,6 +2,7 @@
 Essai du buzzer : un bip de 0,5 s toutes les secondes.
 
 Branchement : buzzer sur le port numérique D22 du HAT.
+Documentation : voir src/actionneurs/buzzer.py.
 Lancement : sur le Pi, depuis la racine du dépôt,
 python -m tests.essai_buzzer ; arrêt avec Ctrl + C.
 Résultat attendu : des bips réguliers, qui s'arrêtent avec le programme.

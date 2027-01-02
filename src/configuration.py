@@ -19,6 +19,6 @@ DOSSIER_STATIQUE: str = "src/site_web/static"
 
 CHEMIN_BASE: str = "data/serrure.db"
 
-# Pause du programme de la serrure entre deux lectures des commandes, en
-# secondes.
+# Temps entre deux lectures des commandes du site par la serrure, en secondes.
+# Pendant ce temps, la serrure attend une première frappe.
 INTERVALLE_COMMANDES: float = 1.0

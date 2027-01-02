@@ -1,14 +1,17 @@
 """
 Tests de la fonction calculer_rapport_cyclique du servomoteur.
 
-La fonction est définie dans src/actionneurs/servomoteur.py.
+La fonction est définie dans src/actionneurs/servomoteur.py. Ce module
+importe RPi.GPIO, qui n'existe que sur le Raspberry Pi : ces tests se lancent
+sur le Pi.
 
-Le module servomoteur importe RPi.GPIO, qui n'existe que sur le Raspberry
-Pi : ces tests se lancent sur le Pi, depuis la racine du dépôt, avec
-python -m tests.test_servomoteur (le servomoteur ne bouge pas).
+Branchement : aucun, le servomoteur ne bouge pas.
+Documentation : instruction assert de Python.
+https://docs.python.org/3/reference/simple_stmts.html#assert
+Auteur : Alexandre MAI--EMERY
+Lancement : python -m tests.test_servomoteur (depuis la racine du dépôt)
 Résultat attendu : le message « Tous les tests du servomoteur passent. » ;
 sinon, une AssertionError indique le test qui échoue.
-Auteur : Alexandre MAI--EMERY
 """
 
 from src.actionneurs.servomoteur import calculer_rapport_cyclique

@@ -3,9 +3,11 @@ Tests de la détection des frappes (src/serrure/detection.py).
 
 Branchement : aucun, les mesures sont écrites dans le test.
 Documentation : règle reprise de detecter_frappes (tests/essai_frappes.py).
-Lancement : depuis la racine du dépôt, python -m tests.test_detection
-Résultat attendu : le message « Tous les tests de la détection passent. »
 Auteur : Alexandre MAI--EMERY
+Lancement : sur le Pi ou sur Mac (smbus2 ne fonctionne pas sous Windows),
+depuis la racine du dépôt, python -m tests.test_detection
+Résultat attendu : le message « Tous les tests de la détection passent. » ;
+sinon, une AssertionError indique le test qui échoue.
 """
 
 from src.serrure.detection import (
@@ -20,7 +22,7 @@ def test_analyser_mesure() -> None:
     Vérifie les frappes trouvées dans une suite de sept lectures.
 
     Hypothèses : aucune.
-    Retourne : rien.
+    Retourne : rien ; lève une AssertionError si un résultat est faux.
     """
     seuil = 0.10
     delai = 0.08
@@ -77,7 +79,7 @@ def test_vibration_longue() -> None:
     Vérifie qu'une vibration qui dure ne crée pas une seconde frappe.
 
     Hypothèses : aucune.
-    Retourne : rien.
+    Retourne : rien ; lève une AssertionError si un résultat est faux.
     """
     resultat, dernier_depassement = analyser_mesure(
         0.010, 0.30, 0.10, 0.08, -1.0
@@ -101,7 +103,7 @@ def test_reference_et_seuil() -> None:
     Vérifie la référence et le seuil calculés à partir de mesures au repos.
 
     Hypothèses : aucune.
-    Retourne : rien.
+    Retourne : rien ; lève une AssertionError si un résultat est faux.
     """
     reference, seuil = calculer_reference_et_seuil(
         [1.02, 1.04, 1.03, 1.03, 1.02, 1.04]
@@ -119,7 +121,7 @@ def test_ecoute_terminee() -> None:
     Vérifie la condition d'arrêt de l'écoute dans cinq situations.
 
     Hypothèses : aucune.
-    Retourne : rien.
+    Retourne : rien ; lève une AssertionError si un résultat est faux.
     """
     # Sans frappe : l'écoute dure INTERVALLE_COMMANDES (1 seconde).
     assert not ecoute_terminee(100.5, 100.0, [])

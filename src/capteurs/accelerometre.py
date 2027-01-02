@@ -42,7 +42,7 @@ def assembler_deux_octets(octet_bas: int, octet_haut: int) -> int:
     Retourne : l'entier signé formé par les deux octets, entre -32768 et
     32767.
     """
-    # Comme en base 10, où 1234 = 34 + 100 * 12, mais en base 256.
+    # Même principe que 1234 = 34 + 100 * 12, avec 256 à la place de 100.
     valeur = octet_bas + 256 * octet_haut
     # La moitié haute des valeurs (32768 à 65535) code les nombres négatifs
     # (complément à deux sur 16 bits).

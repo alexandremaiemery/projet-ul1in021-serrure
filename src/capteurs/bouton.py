@@ -2,7 +2,7 @@
 Lecture du Grove Button v1.2 (bouton poussoir).
 
 Le module contient la classe Bouton, qui lit l'état du bouton sur un port
-numérique du HAT. Le bouton servira à refermer la boîte (F12).
+numérique du HAT. Le bouton sert à refermer la boîte (F12).
 
 Branchement : port numérique D24 du Grove Base HAT (fil jaune = signal,
 broche 24).
