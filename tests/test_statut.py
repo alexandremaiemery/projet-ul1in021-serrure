@@ -9,7 +9,7 @@ Documentation : instruction assert de Python.
 https://docs.python.org/3/reference/simple_stmts.html#assert
 Auteur : Alexandre MAI--EMERY
 Lancement : python -m tests.test_statut (depuis la racine du dépôt)
-Résultat attendu : « Tous les tests du statut passent. » ;
+Résultat attendu : le message « Tous les tests du statut passent. » ;
 sinon, une AssertionError indique le test qui échoue.
 """
 

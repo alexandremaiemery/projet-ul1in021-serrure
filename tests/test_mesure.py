@@ -8,7 +8,7 @@ Documentation : instruction assert de Python.
 https://docs.python.org/3/reference/simple_stmts.html#assert
 Auteur : Alexandre MAI--EMERY
 Lancement : python -m tests.test_mesure (depuis la racine du dépôt)
-Résultat attendu : « Tous les tests de la mesure passent. » ;
+Résultat attendu : le message « Tous les tests de la mesure passent. » ;
 sinon, une AssertionError indique le test qui échoue.
 """
 

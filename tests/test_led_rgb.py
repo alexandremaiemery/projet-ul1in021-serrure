@@ -8,7 +8,8 @@ Branchement : aucun, la LED n'a pas besoin d'être branchée.
 Documentation : instruction assert de Python.
 https://docs.python.org/3/reference/simple_stmts.html#assert
 Auteur : Alexandre MAI--EMERY
-Lancement : python -m tests.test_led_rgb (depuis la racine du dépôt)
+Lancement : sur le Pi, depuis la racine du dépôt,
+python -m tests.test_led_rgb
 Résultat attendu : le message « Tous les tests de la LED RGB passent. » ;
 sinon, une AssertionError indique le test qui échoue.
 """

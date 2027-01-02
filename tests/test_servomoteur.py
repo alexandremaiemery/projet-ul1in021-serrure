@@ -9,7 +9,8 @@ Branchement : aucun, le servomoteur ne bouge pas.
 Documentation : instruction assert de Python.
 https://docs.python.org/3/reference/simple_stmts.html#assert
 Auteur : Alexandre MAI--EMERY
-Lancement : python -m tests.test_servomoteur (depuis la racine du dépôt)
+Lancement : sur le Pi, depuis la racine du dépôt,
+python -m tests.test_servomoteur
 Résultat attendu : le message « Tous les tests du servomoteur passent. » ;
 sinon, une AssertionError indique le test qui échoue.
 """

@@ -3,9 +3,9 @@ Essai de la LED RGB : vert pendant 2 s, rouge pendant 2 s, puis éteinte.
 
 Branchement : câble côté IN de la LED sur le port numérique D26 du HAT.
 Documentation : voir src/actionneurs/led_rgb.py.
+Auteur : Alexandre MAI--EMERY
 Lancement : sur le Pi, depuis la racine du dépôt, python -m tests.essai_led
 Résultat attendu : la LED s'allume en vert, puis en rouge, puis s'éteint.
-Auteur : Alexandre MAI--EMERY
 """
 
 import time
@@ -13,7 +13,7 @@ import time
 from src.actionneurs.led_rgb import LedRgb
 
 # Durée d'affichage de chaque couleur, en secondes.
-DUREE_COULEUR = 2
+DUREE_COULEUR: int = 2
 
 
 def lancer_essai() -> None:

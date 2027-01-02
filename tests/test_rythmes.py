@@ -9,7 +9,7 @@ Documentation : https://docs.python.org/3/library/tempfile.html
 Auteur : Tony VAN HYFTE
 Lancement : python -m tests.test_rythmes (depuis la racine du dépôt)
 Résultat attendu : le message « Tous les tests des rythmes passent. » ;
-sinon, une erreur indique le test qui échoue.
+sinon, une AssertionError indique le test qui échoue.
 """
 
 import os
