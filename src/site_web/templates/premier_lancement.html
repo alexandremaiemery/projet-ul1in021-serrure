@@ -10,13 +10,14 @@
         id="form-premier-lancement">
         <div class="champ">
             <label for="nom">Nom affiché</label>
-            <input type="text" id="nom" name="nom" maxlength="50"
+            <input type="text" id="nom" name="nom" value="{{ nom }}"
+                maxlength="50"
                 autocomplete="name" required>
         </div>
         <div class="champ">
             <label for="adresse-mail">Adresse mail</label>
             <input type="email" id="adresse-mail" name="adresse_mail"
-                autocomplete="username" required
+                value="{{ adresse_mail }}" autocomplete="username" required
                 pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
                 title="Forme attendue : nom@exemple.fr">
         </div>

@@ -10,9 +10,14 @@ analyse.md.
 Auteur : Tony VAN HYFTE
 """
 
+import re
+
 LONGUEUR_NOM: int = 50
 FRAPPES_MINIMUM: int = 2
 POSITIONS_PAR_MESURE: int = 16
+# Du texte, @, du texte, un point, du texte : la même règle que dans les
+# pages HTML.
+FORME_ADRESSE: str = r"[^@\s]+@[^@\s]+\.[^@\s]+"
 
 
 def verifier_rythme(
@@ -41,4 +46,34 @@ def verifier_rythme(
             return "Des frappes étaient placées en dehors des mesures."
     if len(set(positions)) < FRAPPES_MINIMUM:
         return f"Il faut au moins {FRAPPES_MINIMUM} frappes."
+    return ""
+
+
+def verifier_profil(nom: str, adresse_mail: str) -> str:
+    """
+    Cherche ce qui empêche d'enregistrer le nom et l'adresse d'un compte.
+
+    Hypothèses : aucune.
+    Retourne : le message d'erreur à afficher, vide si tout est valide.
+    """
+    if nom == "":
+        return "Le compte doit avoir un nom."
+    if len(nom) > LONGUEUR_NOM:
+        return f"Le nom est trop long ({LONGUEUR_NOM} caractères maximum)."
+    if re.fullmatch(FORME_ADRESSE, adresse_mail) is None:
+        return "L'adresse mail doit avoir la forme nom@exemple.fr."
+    return ""
+
+
+def verifier_mot_de_passe(mot_de_passe: str, confirmation: str) -> str:
+    """
+    Cherche ce qui empêche d'enregistrer un nouveau mot de passe.
+
+    Hypothèses : aucune.
+    Retourne : le message d'erreur à afficher, vide si tout est valide.
+    """
+    if mot_de_passe == "":
+        return "Le mot de passe ne peut pas être vide."
+    if mot_de_passe != confirmation:
+        return "Les deux mots de passe sont différents."
     return ""

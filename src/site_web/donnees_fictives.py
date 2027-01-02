@@ -2,18 +2,17 @@
 Données affichées par les pages du site.
 
 Description : lit dans la base les rythmes, le journal et le statut de la
-boîte, et ajoute les valeurs calculées dont les pages ont besoin. Le compte
-et les réglages sont encore inventés, en attendant leurs tables.
+boîte et le compte, et ajoute les valeurs calculées dont les pages ont
+besoin. Les réglages sont encore inventés, en attendant leur table.
 Branchement : aucun.
 Documentation : https://docs.python.org/3/howto/sorting.html
 Auteurs : Wojciech LYSZKOWSKI-ZACHAREK, Tony VAN HYFTE (lecture de la base)
 """
 
+from src.base_de_donnees import comptes
 from src.base_de_donnees.etat import lire_statut
 from src.base_de_donnees.journal import lire_evenements
 from src.base_de_donnees.rythmes import lire_rythme, lire_rythmes
-
-COMPTE = {"nom": "Super-administrateur", "adresse_mail": "admin@exemple.fr"}
 
 PARAMETRES = {"tolerance_ms": 40, "bpm": 90}
 
@@ -134,14 +133,15 @@ def lire_statut_boite() -> str:
     return lire_statut()
 
 
-def lire_compte() -> dict:
+def lire_compte() -> dict | None:
     """
     Donne le compte affiché dans le menu et dans les paramètres.
 
-    Hypothèses : aucune.
-    Retourne : un dictionnaire avec « nom » et « adresse_mail ».
+    Hypothèses : la base est préparée.
+    Retourne : un dictionnaire avec « id », « nom » et « adresse_mail », ou
+    None si aucun compte n'existe.
     """
-    return COMPTE
+    return comptes.lire_compte()
 
 
 def lire_parametres() -> dict:

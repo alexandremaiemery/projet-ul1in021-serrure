@@ -10,7 +10,11 @@ Résultat attendu : « Tous les tests de la vérification passent. » ;
 sinon, une erreur indique le test qui échoue.
 """
 
-from src.site_web.verification import verifier_rythme
+from src.site_web.verification import (
+    verifier_mot_de_passe,
+    verifier_profil,
+    verifier_rythme,
+)
 
 
 def test_rythmes_valides() -> None:
@@ -41,6 +45,34 @@ def test_rythmes_refuses() -> None:
     assert "au moins 2" in verifier_rythme("Toc", 100, 1, [4, 4])
 
 
+def test_profil() -> None:
+    """
+    Vérifie le nom et la forme de l'adresse mail.
+
+    Hypothèses : aucune.
+    Retourne : rien ; lève une AssertionError si un résultat est faux.
+    """
+    assert verifier_profil("Alice", "alice@exemple.fr") == ""
+    assert "un nom" in verifier_profil("", "alice@exemple.fr")
+    assert "trop long" in verifier_profil("a" * 51, "alice@exemple.fr")
+    for adresse in ["", "alice", "alice@exemple", "a b@exemple.fr"]:
+        assert "adresse" in verifier_profil("Alice", adresse)
+
+
+def test_mot_de_passe() -> None:
+    """
+    Vérifie le mot de passe et sa confirmation.
+
+    Hypothèses : aucune.
+    Retourne : rien ; lève une AssertionError si un résultat est faux.
+    """
+    assert verifier_mot_de_passe("secret", "secret") == ""
+    assert "vide" in verifier_mot_de_passe("", "")
+    assert "différents" in verifier_mot_de_passe("secret", "Secret")
+
+
 test_rythmes_valides()
 test_rythmes_refuses()
+test_profil()
+test_mot_de_passe()
 print("Tous les tests de la vérification passent.")

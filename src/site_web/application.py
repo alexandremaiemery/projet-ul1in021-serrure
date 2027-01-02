@@ -10,7 +10,8 @@ Lancement : python -m src.site_web.application (depuis la racine du dépôt)
 Résultat attendu : le site répond sur http://127.0.0.1:8000/
 Documentation : https://fastapi.tiangolo.com/advanced/templates/
 Auteurs : Alexandre MAI--EMERY (squelette), Wojciech LYSZKOWSKI-ZACHAREK
-(pages), Tony VAN HYFTE (rythmes)
+(pages), Tony VAN HYFTE (rythmes,
+compte)
 """
 
 # Une fonction reçoit un paramètre par champ du formulaire : pylint ne doit
@@ -24,6 +25,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from src.base_de_donnees import comptes
 from src.base_de_donnees.creation import preparer_base
 from src.base_de_donnees.rythmes import (
     ajouter_rythme,
@@ -48,7 +50,11 @@ from src.site_web.donnees_fictives import (
     lister_rythmes,
     trouver_rythme,
 )
-from src.site_web.verification import verifier_rythme
+from src.site_web.verification import (
+    verifier_mot_de_passe,
+    verifier_profil,
+    verifier_rythme,
+)
 
 
 def ajouter_compte(_request: Request) -> dict:
@@ -70,13 +76,17 @@ pages = Jinja2Templates(
 
 
 @app.get("/", response_class=HTMLResponse)
-def afficher_connexion(request: Request) -> HTMLResponse:
+def afficher_connexion(request: Request) -> Response:
     """
     Affiche la page de connexion, première page du site.
 
-    Hypothèses : le fichier index.html existe dans DOSSIER_PAGES.
-    Retourne : la page HTML de connexion.
+    Hypothèses : le fichier index.html existe dans DOSSIER_PAGES ; la base
+    est préparée.
+    Retourne : la page HTML de connexion, ou une redirection vers le premier
+    lancement si aucun compte n'existe.
     """
+    if not comptes.compte_existe():
+        return RedirectResponse("/premier-lancement", status_code=303)
     return pages.TemplateResponse(
         request=request,
         name="index.html",
@@ -96,17 +106,17 @@ def connecter() -> RedirectResponse:
 
 
 @app.get("/premier-lancement", response_class=HTMLResponse)
-def afficher_premier_lancement(request: Request) -> HTMLResponse:
+def afficher_premier_lancement(request: Request) -> Response:
     """
     Affiche la page de création du compte super-administrateur.
 
-    Provisoire : la page s'ouvre toujours. Elle ne devra s'ouvrir que si
-    aucun compte n'existe.
-
     Hypothèses : le fichier premier_lancement.html existe dans
-    DOSSIER_PAGES.
-    Retourne : la page HTML du premier lancement.
+    DOSSIER_PAGES ; la base est préparée.
+    Retourne : la page HTML du premier lancement, ou une redirection vers la
+    connexion si un compte existe déjà.
     """
+    if comptes.compte_existe():
+        return RedirectResponse("/", status_code=303)
     return pages.TemplateResponse(
         request=request,
         name="premier_lancement.html",
@@ -115,14 +125,41 @@ def afficher_premier_lancement(request: Request) -> HTMLResponse:
 
 
 @app.post("/premier-lancement")
-def creer_compte() -> RedirectResponse:
+def creer_compte(
+    request: Request,
+    nom: str = Form(""),
+    adresse_mail: str = Form(""),
+    mot_de_passe: str = Form(""),
+    confirmation: str = Form(""),
+) -> Response:
     """
-    Provisoire : ouvre la page principale sans créer de compte.
+    Crée le compte super-administrateur, seulement s'il n'existe pas (F10).
 
-    Hypothèses : aucune, le contenu du formulaire n'est pas lu.
-    Retourne : une redirection vers la page principale, avec un message.
+    Hypothèses : la base est préparée ; les paramètres portent le nom des
+    champs de premier_lancement.html.
+    Retourne : une redirection vers la connexion, ou la page avec une erreur.
     """
-    return RedirectResponse("/rythmes?info=demonstration", status_code=303)
+    if comptes.compte_existe():
+        return RedirectResponse("/", status_code=303)
+    nom = nom.strip()
+    adresse_mail = adresse_mail.strip()
+    erreur = verifier_profil(nom, adresse_mail)
+    if erreur == "":
+        erreur = verifier_mot_de_passe(mot_de_passe, confirmation)
+    if erreur != "":
+        return pages.TemplateResponse(
+            request=request,
+            name="premier_lancement.html",
+            context={
+                "titre": "Premier lancement",
+                "nom": nom,
+                "adresse_mail": adresse_mail,
+                "erreur": erreur,
+            },
+            status_code=400,
+        )
+    comptes.creer_compte(nom, adresse_mail, mot_de_passe)
+    return RedirectResponse("/", status_code=303)
 
 
 @app.post("/deconnexion")

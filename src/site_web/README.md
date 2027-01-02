@@ -7,11 +7,12 @@ mais on peut le lancer sur son propre PC pour travailler.
 
 - Fait : le squelette FastAPI, les pages HTML et le CSS. Toutes les pages
   prévues existent et s'affichent.
-- Fait : les rythmes, le journal et le statut de la boîte viennent de la base.
-  On peut créer, modifier et supprimer un rythme.
-- Reste à faire : le JavaScript, la vraie connexion, le compte et les réglages
-  dans la base.
-- Le compte et les réglages sont encore inventés (`donnees_fictives.py`). Les
+- Fait : les rythmes, le journal, le statut de la boîte et le compte viennent
+  de la base. On peut créer, modifier et supprimer un rythme, et créer le
+  compte au premier lancement.
+- Reste à faire : le JavaScript, la vraie connexion et les réglages dans la
+  base.
+- Les réglages sont encore inventés (`donnees_fictives.py`). Les
   boutons des paramètres et « Ouvrir la boîte » ne font rien et affichent un
   message.
 - La connexion vérifie seulement la forme de l'adresse mail
@@ -31,9 +32,10 @@ mais on peut le lancer sur son propre PC pour travailler.
 
 - `application.py` : l'application FastAPI. Chaque page du site a une
   fonction de route ici (voir « Ajouter une page »).
-- `donnees_fictives.py` : lit les rythmes, le journal et le statut dans la
-  base ; le compte et les réglages y sont encore inventés.
-- `verification.py` : vérifie un rythme avant de l'enregistrer.
+- `donnees_fictives.py` : lit les rythmes, le journal, le statut et le compte
+  dans la base ; les réglages y sont encore inventés.
+- `verification.py` : vérifie un rythme, un profil ou un mot de passe avant de
+  l'enregistrer.
 - `templates/` : les pages HTML.
   - `base.html` est la page modèle (titre, menu, lien vers le CSS). Les
     autres pages commencent par `{% extends "base.html" %}`.
@@ -123,7 +125,6 @@ docstring commence par « Provisoire ». Chacun complète les siennes :
 | `ouvrir_boite` | Axel | Écrire la commande « ouvrir » (F16) |
 | `changer_parametres` | Axel | Profil et mot de passe (F21) |
 | `changer_parametres` | Tony | Réglages des nouveaux rythmes |
-| `creer_compte` | Tony | Créer le compte (F10) |
 
 - `changer_parametres` reçoit trois formulaires : faire une fonction par
   adresse au moment de la compléter.
@@ -141,7 +142,9 @@ docstring commence par « Provisoire ». Chacun complète les siennes :
 
 ## À faire : connexion (Axel)
 
-- À commencer quand Tony a écrit la table et les fonctions des comptes.
+- Les fonctions des comptes sont prêtes dans `src/base_de_donnees/comptes.py` :
+  `verifier_compte` pour la connexion, `modifier_profil` et
+  `modifier_mot_de_passe` pour la page des paramètres (F21).
 - Garder la personne connectée : `SessionMiddleware` de Starlette, avec
   `request.session` (https://starlette.dev/middleware/). La clé secrète ne
   doit jamais être écrite dans le dépôt : la créer au démarrage du site avec
