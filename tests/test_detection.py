@@ -116,15 +116,18 @@ def test_reference_et_seuil() -> None:
 
 def test_ecoute_terminee() -> None:
     """
-    Vérifie la condition d'arrêt de l'écoute dans quatre situations.
+    Vérifie la condition d'arrêt de l'écoute dans cinq situations.
 
     Hypothèses : aucune.
     Retourne : rien.
     """
-    assert not ecoute_terminee(100.0, [])
-    assert not ecoute_terminee(105.0, [100.0])
-    assert ecoute_terminee(110.5, [100.0])
-    assert ecoute_terminee(112.0, [100.0, 108.0])
+    # Sans frappe : l'écoute dure INTERVALLE_COMMANDES (1 seconde).
+    assert not ecoute_terminee(100.5, 100.0, [])
+    assert ecoute_terminee(101.0, 100.0, [])
+    # Après une frappe : elle dure DUREE_MAXIMALE (10,5 secondes).
+    assert not ecoute_terminee(105.0, 99.5, [100.0])
+    assert ecoute_terminee(110.5, 99.5, [100.0])
+    assert ecoute_terminee(112.0, 99.5, [100.0, 108.0])
 
 
 test_analyser_mesure()
