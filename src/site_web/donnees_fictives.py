@@ -1,95 +1,21 @@
 """
-Données fictives du site, en attendant la base de données.
+Données affichées par les pages du site.
 
-Description : fournit aux pages des rythmes, un journal, un statut de la
-boîte, un compte et des réglages inventés. Les rythmes et le journal ont les
-mêmes noms de champs que les tables de src/base_de_donnees/creation.py.
-Pour brancher la base, il suffit de remplacer le contenu des fonctions de ce
-fichier par des requêtes SQL : les pages HTML n'ont pas à changer.
+Description : lit dans la base les rythmes, le journal et le statut de la
+boîte, et ajoute les valeurs calculées dont les pages ont besoin. Le compte
+et les réglages sont encore inventés, en attendant leurs tables.
 Branchement : aucun.
 Documentation : https://docs.python.org/3/howto/sorting.html
-Auteur : Wojciech LYSZKOWSKI-ZACHAREK
+Auteurs : Wojciech LYSZKOWSKI-ZACHAREK, Tony VAN HYFTE (lecture de la base)
 """
 
-RYTHMES = [
-    {
-        "id": 1,
-        "nom": "Rythme de démonstration",
-        "bpm": 90,
-        "nombre_mesures": 3,
-        "frappes": "0,4,6,8,16,19,24,28,32,36,42,44",
-        "tolerance_ms": 40,
-    },
-    {
-        "id": 2,
-        "nom": "Porte du garage",
-        "bpm": 120,
-        "nombre_mesures": 2,
-        "frappes": "0,4,8,10,12,16,24",
-        "tolerance_ms": 60,
-    },
-    {
-        "id": 3,
-        "nom": "Marche lente",
-        "bpm": 60,
-        "nombre_mesures": 2,
-        "frappes": "0,4,8,12,16,20,24",
-        "tolerance_ms": 80,
-    },
-    {
-        "id": 4,
-        "nom": "Toc toc",
-        "bpm": 100,
-        "nombre_mesures": 1,
-        "frappes": "0,4",
-        "tolerance_ms": 40,
-    },
-]
+from src.base_de_donnees.etat import lire_statut
+from src.base_de_donnees.journal import lire_evenements
+from src.base_de_donnees.rythmes import lire_rythme, lire_rythmes
 
 COMPTE = {"nom": "Super-administrateur", "adresse_mail": "admin@exemple.fr"}
 
 PARAMETRES = {"tolerance_ms": 40, "bpm": 90}
-
-JOURNAL = [
-    {
-        "id": 1,
-        "date_heure": "2026-12-28 18:02:10",
-        "type_evenement": "connexion",
-        "resultat": "accepte",
-        "nom_rythme": None,
-    },
-    {
-        "id": 2,
-        "date_heure": "2026-12-28 18:05:42",
-        "type_evenement": "tentative",
-        "resultat": "refuse",
-        "nom_rythme": None,
-    },
-    {
-        "id": 3,
-        "date_heure": "2026-12-28 18:06:03",
-        "type_evenement": "tentative",
-        "resultat": "accepte",
-        "nom_rythme": "Toc toc",
-    },
-    {
-        "id": 4,
-        "date_heure": "2026-12-28 18:07:30",
-        "type_evenement": "fermeture",
-        "resultat": "accepte",
-        "nom_rythme": None,
-    },
-    {
-        "id": 5,
-        "date_heure": "2026-12-28 18:10:15",
-        "type_evenement": "ouverture_site",
-        "resultat": "accepte",
-        "nom_rythme": None,
-    },
-]
-
-# Vaut "verrouillee" ou "ouverte", comme dans la table « etat ».
-STATUT_BOITE = "verrouillee"
 
 # Types d'événements du journal : valeur dans la base, texte affiché.
 TYPES_EVENEMENT = {
@@ -134,8 +60,8 @@ def lister_rythmes(tri: str, ordre: str) -> list[dict]:
     """
     Donne tous les rythmes, triés.
 
-    Hypothèses : tri est une clé de CRITERES_TRI ; ordre vaut "croissant"
-    ou "decroissant".
+    Hypothèses : la base est préparée ; tri est une clé de CRITERES_TRI ;
+    ordre vaut "croissant" ou "decroissant".
     Retourne : la liste des rythmes complétés.
     """
 
@@ -151,7 +77,7 @@ def lister_rythmes(tri: str, ordre: str) -> list[dict]:
         valeur = rythme[tri]
         return valeur.casefold() if isinstance(valeur, str) else valeur
 
-    rythmes = [completer_rythme(rythme) for rythme in RYTHMES]
+    rythmes = [completer_rythme(rythme) for rythme in lire_rythmes()]
     return sorted(rythmes, key=lire_cle, reverse=ordre == "decroissant")
 
 
@@ -159,13 +85,13 @@ def trouver_rythme(id_rythme: int) -> dict | None:
     """
     Cherche un rythme par son identifiant.
 
-    Hypothèses : aucune.
+    Hypothèses : la base est préparée.
     Retourne : le rythme complété, ou None s'il n'existe pas.
     """
-    for rythme in RYTHMES:
-        if rythme["id"] == id_rythme:
-            return completer_rythme(rythme)
-    return None
+    rythme = lire_rythme(id_rythme)
+    if rythme is None:
+        return None
+    return completer_rythme(rythme)
 
 
 def creer_rythme_vide() -> dict:
@@ -192,20 +118,20 @@ def lire_journal() -> list[dict]:
     """
     Donne les événements du journal, du plus récent au plus ancien.
 
-    Hypothèses : les événements de JOURNAL sont dans l'ordre d'ajout.
+    Hypothèses : la base est préparée.
     Retourne : la liste des événements.
     """
-    return JOURNAL[::-1]
+    return lire_evenements()
 
 
 def lire_statut_boite() -> str:
     """
     Donne le statut actuel de la boîte.
 
-    Hypothèses : aucune.
+    Hypothèses : la base est préparée.
     Retourne : "verrouillee" ou "ouverte".
     """
-    return STATUT_BOITE
+    return lire_statut()
 
 
 def lire_compte() -> dict:

@@ -7,11 +7,13 @@ mais on peut le lancer sur son propre PC pour travailler.
 
 - Fait : le squelette FastAPI, les pages HTML et le CSS. Toutes les pages
   prévues existent et s'affichent.
-- Reste à faire : le JavaScript, la vraie connexion et le branchement à la
-  base de données.
-- Les pages affichent des données inventées (`donnees_fictives.py`). Les
-  boutons « Enregistrer », « Supprimer » et « Ouvrir la boîte » ne font rien
-  et affichent un message.
+- Fait : les rythmes, le journal et le statut de la boîte viennent de la base.
+  On peut créer, modifier et supprimer un rythme.
+- Reste à faire : le JavaScript, la vraie connexion, le compte et les réglages
+  dans la base.
+- Le compte et les réglages sont encore inventés (`donnees_fictives.py`). Les
+  boutons des paramètres et « Ouvrir la boîte » ne font rien et affichent un
+  message.
 - La connexion vérifie seulement la forme de l'adresse mail
   (`nom@exemple.fr`), dans le navigateur. Elle accepte ensuite tout le
   monde, et les pages ne sont pas protégées.
@@ -29,8 +31,9 @@ mais on peut le lancer sur son propre PC pour travailler.
 
 - `application.py` : l'application FastAPI. Chaque page du site a une
   fonction de route ici (voir « Ajouter une page »).
-- `donnees_fictives.py` : les rythmes, le journal, le statut de la boîte, le
-  compte et les réglages inventés.
+- `donnees_fictives.py` : lit les rythmes, le journal et le statut dans la
+  base ; le compte et les réglages y sont encore inventés.
+- `verification.py` : vérifie un rythme avant de l'enregistrer.
 - `templates/` : les pages HTML.
   - `base.html` est la page modèle (titre, menu, lien vers le CSS). Les
     autres pages commencent par `{% extends "base.html" %}`.
@@ -120,11 +123,10 @@ docstring commence par « Provisoire ». Chacun complète les siennes :
 | `ouvrir_boite` | Axel | Écrire la commande « ouvrir » (F16) |
 | `changer_parametres` | Axel | Profil et mot de passe (F21) |
 | `changer_parametres` | Tony | Réglages des nouveaux rythmes |
-| `changer_rythmes` | Tony | Créer, modifier, supprimer (F7, F8, F9) |
 | `creer_compte` | Tony | Créer le compte (F10) |
 
-- `changer_rythmes` et `changer_parametres` reçoivent chacune trois
-  formulaires : faire une fonction par adresse au moment de les compléter.
+- `changer_parametres` reçoit trois formulaires : faire une fonction par
+  adresse au moment de la compléter.
 - Pour lire un formulaire, FastAPI utilise `Form(...)`
   (https://fastapi.tiangolo.com/tutorial/request-forms/). Le nom du
   paramètre est le `name` du champ dans la page HTML.
