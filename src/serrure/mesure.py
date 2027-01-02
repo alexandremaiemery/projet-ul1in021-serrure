@@ -17,8 +17,9 @@ def mesurer_intervalles(instants: list[float]) -> list[float]:
     """
     Calcule les intervalles de temps entre les frappes successives.
 
-    Hypothèses : instants contient les instants des frappes en secondes, dans
-    l'ordre croissant.
+    Paramètres :
+    - instants : instants des frappes, en secondes.
+    Hypothèses : instants est dans l'ordre croissant.
     Retourne : la liste des intervalles en millisecondes, vide s'il y a moins
     de deux frappes.
     """

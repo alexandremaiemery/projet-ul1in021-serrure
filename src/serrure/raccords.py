@@ -22,8 +22,10 @@ def reconnaitre_rythme(intervalles: list[float]) -> str:
     """
     Cherche le rythme enregistré qui correspond aux intervalles frappés.
 
-    Hypothèses : intervalles est en millisecondes ; la liste est vide s'il
-    n'y a eu qu'une seule frappe ; la base est préparée (preparer_base).
+    Paramètres :
+    - intervalles : intervalles entre les frappes, en millisecondes.
+    Hypothèses : la liste est vide s'il n'y a eu qu'une seule frappe ; la base
+    est préparée (preparer_base).
     Retourne : le nom du rythme reconnu, ou "" si aucun ne correspond.
     """
     # ======================== À FAIRE : F3 (Tony) ========================
@@ -44,6 +46,9 @@ def signaler_resultat(led: LedRgb, accepte: bool) -> None:
     La fonction n'attend pas et n'éteint pas la LED : le programme principal
     l'éteint quand la boîte est prête à écouter.
 
+    Paramètres :
+    - led : LED qui signale le résultat ;
+    - accepte : True si l'ouverture est acceptée, False sinon.
     Hypothèses : la LED est déjà configurée.
     Retourne : rien.
     """

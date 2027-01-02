@@ -38,11 +38,17 @@ def analyser_mesure(
     est mis à jour à chaque dépassement, pour qu'une vibration qui dure ne
     compte pas comme une seconde frappe.
 
-    Hypothèses : instant est en secondes et augmente d'un appel à l'autre ;
-    ecart est l'écart en g, positif ou nul, entre la norme lue et la norme au
-    repos ; seuil et delai sont strictement positifs ; dernier_depassement
-    est la valeur rendue par l'appel précédent, ou un nombre inférieur à
-    -delai au premier appel.
+    Paramètres :
+    - instant : moment de la lecture, en secondes ;
+    - ecart : écart entre la norme lue et la norme au repos, en g ;
+    - seuil : écart qui fait compter la lecture comme un dépassement, en g ;
+    - delai : temps minimal sans dépassement entre deux frappes, en secondes ;
+    - dernier_depassement : instant du dernier dépassement du seuil, en
+      secondes.
+    Hypothèses : instant augmente d'un appel à l'autre ; ecart est positif ou
+    nul ; seuil et delai sont strictement positifs ; dernier_depassement est la
+    valeur rendue par l'appel précédent, ou un nombre inférieur à -delai au
+    premier appel.
     Retourne : un tuple (nouvelle frappe, instant du dernier dépassement).
     """
     if ecart > seuil:
@@ -56,8 +62,10 @@ def mesurer_repos(accelerometre: Accelerometre) -> list[float]:
     """
     Lit la norme de l'accélération pendant DUREE_REPOS secondes.
 
-    Hypothèses : l'accéléromètre est branché et la boîte reste immobile
-    pendant toute la mesure.
+    Paramètres :
+    - accelerometre : capteur des frappes.
+    Hypothèses : l'accéléromètre est branché et la boîte reste immobile pendant
+    toute la mesure.
     Retourne : la liste des normes lues, en g.
     """
     fin = monotonic() + DUREE_REPOS
@@ -73,8 +81,9 @@ def calculer_reference_et_seuil(normes: list[float]) -> tuple[float, float]:
     """
     Calcule la norme de référence et le seuil à partir d'une suite de mesures.
 
-    Hypothèses : normes est une liste non vide de normes en g, mesurées au
-    repos.
+    Paramètres :
+    - normes : normes lues au repos, en g.
+    Hypothèses : normes n'est pas vide.
     Retourne : un tuple (norme de référence, seuil), en g.
     """
     reference = sum(normes) / len(normes)
@@ -95,9 +104,12 @@ def ecoute_terminee(
     début. Sinon, elle se termine DUREE_MAXIMALE secondes après la première
     frappe.
 
-    Hypothèses : instant et debut sont en secondes ; instants contient les
-    instants des frappes déjà détectées, dans l'ordre ; tous sont mesurés
-    avec la même horloge.
+    Paramètres :
+    - instant : moment présent, en secondes ;
+    - debut : moment où l'écoute a commencé, en secondes ;
+    - instants : instants des frappes déjà détectées, en secondes.
+    Hypothèses : instants est dans l'ordre croissant ; tous les instants sont
+    mesurés avec la même horloge.
     Retourne : True si l'écoute est terminée, False sinon.
     """
     if not instants:
@@ -116,6 +128,10 @@ def ecouter_frappes(
     commandes du site. Après une première frappe, elle écoute pendant
     DUREE_MAXIMALE secondes.
 
+    Paramètres :
+    - accelerometre : capteur des frappes ;
+    - reference : norme de l'accélération au repos, en g ;
+    - seuil : écart à partir duquel une lecture compte comme une frappe, en g.
     Hypothèses : l'accéléromètre est branché ; la boîte ne bouge pas en dehors
     des frappes ; reference et seuil viennent de calculer_reference_et_seuil.
     Retourne : la liste des instants des frappes, en secondes, vide si

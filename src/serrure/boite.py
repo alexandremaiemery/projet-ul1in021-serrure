@@ -31,6 +31,8 @@ def verrouiller_au_demarrage(servomoteur: Servomoteur) -> str:
     """
     Place le verrou en position fermée au démarrage.
 
+    Paramètres :
+    - servomoteur : servomoteur qui tient le verrou.
     Hypothèses : le servomoteur est déjà configuré et la base préparée
     (preparer_base).
     Retourne : le statut de la boîte après verrouillage.
@@ -44,9 +46,10 @@ def ouvrir_verrou(servomoteur: Servomoteur) -> str:
     """
     Place le verrou en position ouverte.
 
+    Paramètres :
+    - servomoteur : servomoteur qui tient le verrou.
     Hypothèses : le servomoteur est déjà configuré et la base préparée
-    (preparer_base) ; l'appelant a déjà vérifié que l'ouverture est
-    autorisée.
+    (preparer_base) ; l'appelant a déjà vérifié que l'ouverture est autorisée.
     Retourne : le statut de la boîte après ouverture.
     """
     servomoteur.aller_a(ANGLE_OUVERT)
@@ -62,8 +65,12 @@ def appliquer_bouton(
     """
     Lit le bouton et referme la boîte s'il le faut.
 
-    Hypothèses : statut vaut STATUT_VERROUILLEE ou STATUT_OUVERTE ; le
-    bouton et le servomoteur sont déjà configurés et la base préparée.
+    Paramètres :
+    - statut : statut actuel de la boîte ;
+    - bouton : bouton qui referme la boîte ;
+    - servomoteur : servomoteur qui tient le verrou.
+    Hypothèses : statut vaut STATUT_VERROUILLEE ou STATUT_OUVERTE ; le bouton
+    et le servomoteur sont déjà configurés et la base préparée.
     Retourne : le nouveau statut de la boîte.
     """
     bouton_appuye = bouton.est_appuye()

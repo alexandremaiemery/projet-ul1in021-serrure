@@ -58,6 +58,8 @@ def calibrer(accelerometre: Accelerometre) -> tuple[float, float]:
     """
     Attend que la boîte soit stable, puis calcule la référence et le seuil.
 
+    Paramètres :
+    - accelerometre : capteur des frappes.
     Hypothèses : l'accéléromètre est déjà configuré et personne ne touche la
     boîte pendant la mesure.
     Retourne : un tuple (norme de référence, seuil), en g.
@@ -78,9 +80,14 @@ def traiter_tentative(
 
     En cas de refus, le buzzer sonne en plus du signal de la LED (F20).
 
+    Paramètres :
+    - instants : instants des frappes du rythme, en secondes ;
+    - servomoteur : servomoteur qui tient le verrou ;
+    - led : LED qui signale le résultat ;
+    - buzzer : buzzer qui sonne en cas de refus.
     Hypothèses : instants contient au moins une frappe ; la boîte est
-    verrouillée ; le servomoteur, la LED et le buzzer sont déjà configurés
-    et la base préparée.
+    verrouillée ; le servomoteur, la LED et le buzzer sont déjà configurés et
+    la base préparée.
     Retourne : le statut de la boîte après la tentative.
     """
     intervalles = mesurer_intervalles(instants)
@@ -101,8 +108,11 @@ def ouvrir_depuis_site(servomoteur: Servomoteur, led: LedRgb) -> str:
     """
     Ouvre la boîte à la demande du site.
 
-    Hypothèses : la boîte est verrouillée ; le servomoteur et la LED sont
-    déjà configurés et la base préparée.
+    Paramètres :
+    - servomoteur : servomoteur qui tient le verrou ;
+    - led : LED qui signale l'ouverture.
+    Hypothèses : la boîte est verrouillée ; le servomoteur et la LED sont déjà
+    configurés et la base préparée.
     Retourne : le statut de la boîte après ouverture.
     """
     signaler_resultat(led, True)
@@ -120,8 +130,13 @@ def gerer_boite_verrouillee(
     """
     Attend un rythme ou une demande du site, puis traite ce qui arrive.
 
-    Hypothèses : la boîte est verrouillée ; le matériel est déjà configuré
-    et la base préparée.
+    Paramètres :
+    - accelerometre : capteur des frappes ;
+    - servomoteur : servomoteur qui tient le verrou ;
+    - led : LED qui signale le résultat ;
+    - buzzer : buzzer qui sonne en cas de refus.
+    Hypothèses : la boîte est verrouillée ; le matériel est déjà configuré et
+    la base préparée.
     Retourne : le statut de la boîte après la tentative ou la demande.
     """
     # La boîte vient de bouger ou de recevoir des frappes : l'ancienne
@@ -144,6 +159,9 @@ def gerer_boite_ouverte(bouton: Bouton, servomoteur: Servomoteur) -> str:
     """
     Attend l'appui sur le bouton, qui referme la boîte.
 
+    Paramètres :
+    - bouton : bouton qui referme la boîte ;
+    - servomoteur : servomoteur qui tient le verrou.
     Hypothèses : la boîte est ouverte ; le bouton et le servomoteur sont déjà
     configurés et la base préparée.
     Retourne : le statut de la boîte après la fermeture.

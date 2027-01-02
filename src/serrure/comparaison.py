@@ -20,9 +20,12 @@ def calculer_intervalles(bpm: int, frappes: str) -> list[float]:
     """
     Calcule les intervalles entre les frappes d'un rythme enregistré.
 
-    Hypothèses : bpm est strictement positif ; frappes vient de la table
-    rythmes : des positions en doubles-croches, dans l'ordre croissant et
-    séparées par des virgules ("0,4,8,12").
+    Paramètres :
+    - bpm : tempo du rythme, en battements par minute ;
+    - frappes : positions des frappes en doubles-croches, comme dans la table
+      rythmes.
+    Hypothèses : bpm est strictement positif ; frappes liste des positions dans
+    l'ordre croissant, séparées par des virgules ("0,4,8,12").
     Retourne : la liste des intervalles en millisecondes, vide s'il y a moins
     de deux frappes.
     """
@@ -43,8 +46,11 @@ def comparer_intervalles(
     """
     Indique si deux rythmes sont les mêmes, à la tolérance près.
 
-    Hypothèses : les intervalles et la tolérance sont en millisecondes ; la
-    tolérance est positive ou nulle.
+    Paramètres :
+    - intervalles_1 : intervalles du premier rythme, en millisecondes ;
+    - intervalles_2 : intervalles du second rythme, en millisecondes ;
+    - tolerance_ms : écart accepté pour chaque intervalle, en millisecondes.
+    Hypothèses : la tolérance est positive ou nulle.
     Retourne : True si les deux listes ont la même longueur et si chaque
     écart est inférieur ou égal à la tolérance, False sinon.
     """
