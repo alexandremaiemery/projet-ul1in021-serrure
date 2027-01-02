@@ -16,29 +16,31 @@ import time
 import smbus2
 
 # Adresse de l'accéléromètre sur le bus I2C.
-ADRESSE_I2C = 0x53
+ADRESSE_I2C: int = 0x53
 # Registres de la puce utilisés par le programme.
-REGISTRE_BW_RATE = 0x2C
-REGISTRE_POWER_CTL = 0x2D
-REGISTRE_DATA_FORMAT = 0x31
-REGISTRE_DONNEES = 0x32
+REGISTRE_BW_RATE: int = 0x2C
+REGISTRE_POWER_CTL: int = 0x2D
+REGISTRE_DATA_FORMAT: int = 0x31
+REGISTRE_DONNEES: int = 0x32
 # Valeurs écrites dans ces registres.
-VALEUR_VEILLE = 0x00
-VALEUR_MODE_MESURE = 0x08
-VALEUR_PLEINE_RESOLUTION_16G = 0x0B
-VALEUR_FREQUENCE_100_HZ = 0x0A
+VALEUR_VEILLE: int = 0x00
+VALEUR_MODE_MESURE: int = 0x08
+VALEUR_PLEINE_RESOLUTION_16G: int = 0x0B
+VALEUR_FREQUENCE_100_HZ: int = 0x0A
 # En pleine résolution, une unité de la puce vaut 3,9 mg, soit 0,0039 g.
-G_PAR_UNITE = 0.0039
+G_PAR_UNITE: float = 0.0039
 # Temps laissé à la puce pour produire ses premières mesures, en secondes.
-ATTENTE_DEMARRAGE = 0.1
+ATTENTE_DEMARRAGE: float = 0.1
 
 
 def assembler_deux_octets(octet_bas: int, octet_haut: int) -> int:
     """
     Assemble deux octets en un entier signé sur 16 bits.
 
-    Hypothèses : octet_bas et octet_haut sont des entiers entre 0 et 255 ;
-    octet_bas est l'octet de poids faible.
+    Paramètres :
+    - octet_bas : octet de poids faible ;
+    - octet_haut : octet de poids fort.
+    Hypothèses : octet_bas et octet_haut sont des entiers entre 0 et 255.
     Retourne : l'entier signé formé par les deux octets, entre -32768 et
     32767.
     """
@@ -55,6 +57,10 @@ def calculer_norme(x: float, y: float, z: float) -> float:
     """
     Calcule la norme du vecteur d'accélération (x, y, z).
 
+    Paramètres :
+    - x : accélération sur l'axe X ;
+    - y : accélération sur l'axe Y ;
+    - z : accélération sur l'axe Z.
     Hypothèses : x, y et z sont exprimés dans la même unité (le g).
     Retourne : la norme du vecteur, dans la même unité ; environ 1 g quand
     le capteur est immobile.
@@ -76,8 +82,10 @@ class Accelerometre:
         """
         Ouvre le bus I2C et configure l'accéléromètre.
 
-        Hypothèses : numero_bus est le numéro du bus I2C (1 sur le
-        Raspberry Pi 4) ; adresse est l'adresse I2C du capteur.
+        Paramètres :
+        - numero_bus : numéro du bus I2C (1 sur le Raspberry Pi 4) ;
+        - adresse : adresse I2C du capteur.
+        Hypothèses : aucune.
         Retourne : rien.
         """
         # Mémorise l'adresse pour les autres méthodes.
