@@ -3,22 +3,33 @@ Application web FastAPI de la serrure à frappes.
 
 Description : crée l'application, branche le dossier des fichiers statiques
 et celui des pages HTML, puis déclare les routes. N'utilise jamais le
-matériel : l'échange avec le programme de la serrure passera par la base
+matériel : l'échange avec le programme de la serrure passe par la base
 SQLite.
 Branchement : aucun.
 Lancement : python -m src.site_web.application (depuis la racine du dépôt)
 Résultat attendu : le site répond sur http://127.0.0.1:8000/
 Documentation : https://fastapi.tiangolo.com/advanced/templates/
 Auteurs : Alexandre MAI--EMERY (squelette), Wojciech LYSZKOWSKI-ZACHAREK
-(pages)
+(pages), Tony VAN HYFTE (rythmes)
 """
 
+# Une fonction reçoit un paramètre par champ du formulaire : pylint ne doit
+# pas signaler leur nombre dans ce fichier.
+# pylint: disable=too-many-arguments,too-many-positional-arguments
+from typing import Annotated
+
 import uvicorn
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from src.base_de_donnees.creation import preparer_base
+from src.base_de_donnees.rythmes import (
+    ajouter_rythme,
+    modifier_rythme,
+    supprimer_rythme,
+)
 from src.configuration import (
     ADRESSE_SITE,
     DOSSIER_PAGES,
@@ -28,6 +39,7 @@ from src.configuration import (
 from src.site_web.donnees_fictives import (
     CRITERES_TRI,
     TYPES_EVENEMENT,
+    completer_rythme,
     creer_rythme_vide,
     lire_compte,
     lire_journal,
@@ -36,6 +48,7 @@ from src.site_web.donnees_fictives import (
     lister_rythmes,
     trouver_rythme,
 )
+from src.site_web.verification import verifier_rythme
 
 
 def ajouter_compte(_request: Request) -> dict:
@@ -191,17 +204,112 @@ def afficher_modification(request: Request, id_rythme: int) -> HTMLResponse:
     )
 
 
-@app.post("/rythmes/nouveau")
-@app.post("/rythmes/{id_rythme}/modifier")
-@app.post("/rythmes/{id_rythme}/supprimer")
-def changer_rythmes() -> RedirectResponse:
+def refuser_rythme(
+    request: Request, titre: str, rythme: dict, erreur: str
+) -> HTMLResponse:
     """
-    Provisoire : revient à la liste sans rien enregistrer ni supprimer.
+    Affiche de nouveau la page du rythme avec la raison du refus.
 
-    Hypothèses : aucune, le contenu du formulaire n'est pas lu.
-    Retourne : une redirection vers la page principale, avec un message.
+    Hypothèses : rythme a les champs de la table « rythmes » et contient les
+    valeurs envoyées, pour que l'utilisateur ne perde pas sa saisie.
+    Retourne : la page HTML du rythme, avec le code 400 (demande refusée).
     """
-    return RedirectResponse("/rythmes?info=demonstration", status_code=303)
+    return pages.TemplateResponse(
+        request=request,
+        name="rythme.html",
+        context={
+            "titre": titre,
+            "rythme": completer_rythme(rythme),
+            "parametres": lire_parametres(),
+            "erreur": erreur,
+        },
+        status_code=400,
+    )
+
+
+@app.post("/rythmes/nouveau")
+def enregistrer_nouveau_rythme(
+    request: Request,
+    frappes: Annotated[list[int], Form(default_factory=list)],
+    nom: str = Form(""),
+    bpm: int = Form(ge=60, le=120),
+    nombre_mesures: int = Form(ge=1, le=5),
+    tolerance_ms: int = Form(ge=10, le=100),
+) -> Response:
+    """
+    Enregistre le rythme envoyé par la page « Nouveau rythme » (F7).
+
+    Hypothèses : la base est préparée ; les paramètres portent le nom des
+    champs de rythme.html (une valeur de frappes par case cochée).
+    Retourne : une redirection vers la liste, ou la page avec une erreur.
+    """
+    nom = nom.strip()
+    frappes = sorted(set(frappes))
+    texte_frappes = ",".join([str(position) for position in frappes])
+    erreur = verifier_rythme(nom, bpm, nombre_mesures, frappes)
+    if erreur != "":
+        rythme = {
+            "id": None,
+            "nom": nom,
+            "bpm": bpm,
+            "nombre_mesures": nombre_mesures,
+            "frappes": texte_frappes,
+            "tolerance_ms": tolerance_ms,
+        }
+        return refuser_rythme(request, "Nouveau rythme", rythme, erreur)
+    ajouter_rythme(nom, bpm, nombre_mesures, texte_frappes, tolerance_ms)
+    return RedirectResponse("/rythmes", status_code=303)
+
+
+@app.post("/rythmes/{id_rythme}/modifier")
+def enregistrer_modification(
+    request: Request,
+    id_rythme: int,
+    frappes: Annotated[list[int], Form(default_factory=list)],
+    nom: str = Form(""),
+    bpm: int = Form(ge=60, le=120),
+    nombre_mesures: int = Form(ge=1, le=5),
+    tolerance_ms: int = Form(ge=10, le=100),
+) -> Response:
+    """
+    Enregistre les changements d'un rythme existant (F8).
+
+    Hypothèses : les mêmes que pour enregistrer_nouveau_rythme.
+    Retourne : une redirection vers la liste, la page avec une erreur, ou
+    une erreur 404 si le rythme n'existe pas.
+    """
+    if trouver_rythme(id_rythme) is None:
+        raise HTTPException(status_code=404, detail="Rythme introuvable")
+    nom = nom.strip()
+    frappes = sorted(set(frappes))
+    texte_frappes = ",".join([str(position) for position in frappes])
+    erreur = verifier_rythme(nom, bpm, nombre_mesures, frappes)
+    if erreur != "":
+        rythme = {
+            "id": id_rythme,
+            "nom": nom,
+            "bpm": bpm,
+            "nombre_mesures": nombre_mesures,
+            "frappes": texte_frappes,
+            "tolerance_ms": tolerance_ms,
+        }
+        return refuser_rythme(request, "Modifier le rythme", rythme, erreur)
+    modifier_rythme(
+        id_rythme, nom, bpm, nombre_mesures, texte_frappes, tolerance_ms
+    )
+    return RedirectResponse("/rythmes", status_code=303)
+
+
+@app.post("/rythmes/{id_rythme}/supprimer")
+def effacer_rythme(id_rythme: int) -> RedirectResponse:
+    """
+    Supprime un rythme (F8).
+
+    Hypothèses : la base est préparée.
+    Retourne : une redirection vers la liste des rythmes.
+    """
+    supprimer_rythme(id_rythme)
+    return RedirectResponse("/rythmes", status_code=303)
 
 
 @app.get("/journal", response_class=HTMLResponse)
@@ -279,11 +387,14 @@ def changer_parametres() -> RedirectResponse:
 
 def lancer_site() -> None:
     """
-    Lance le serveur uvicorn avec l'adresse et le port de la configuration.
+    Prépare la base, puis lance le serveur uvicorn.
+
+    L'adresse et le port viennent de la configuration.
 
     Hypothèses : le programme est lancé depuis la racine du dépôt.
     Retourne : rien.
     """
+    preparer_base()
     uvicorn.run(app, host=ADRESSE_SITE, port=PORT_SITE)
 
 
