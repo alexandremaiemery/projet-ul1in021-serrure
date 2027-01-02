@@ -1,9 +1,9 @@
 """
-Commande de la boîte selon son statut (F12).
+Commande de la boîte et de son verrou (F4 et F12).
 
-Le module verrouille la boîte au démarrage et la referme quand le bouton est
-appuyé, avec la règle de src/serrure/statut.py, et enregistre le statut
-dans la base.
+Le module verrouille la boîte au démarrage, l'ouvre à la demande et la
+referme quand le bouton est appuyé, avec la règle de src/serrure/statut.py.
+Chaque changement de statut est enregistré dans la base.
 
 Branchement : bouton et servomoteur, voir src/capteurs/bouton.py et
 src/actionneurs/servomoteur.py.
@@ -15,10 +15,16 @@ Auteur : Alexandre MAI--EMERY
 from src.actionneurs.servomoteur import Servomoteur
 from src.base_de_donnees.etat import changer_statut
 from src.capteurs.bouton import Bouton
-from src.serrure.statut import STATUT_VERROUILLEE, calculer_statut
+from src.serrure.statut import (
+    STATUT_OUVERTE,
+    STATUT_VERROUILLEE,
+    calculer_statut,
+)
 
 # Angle du verrou fermé, en degrés, à régler avec la boîte.
 ANGLE_VERROUILLE: int = 10
+# Angle du verrou ouvert, en degrés, à régler avec la boîte.
+ANGLE_OUVERT: int = 110
 
 
 def verrouiller_au_demarrage(servomoteur: Servomoteur) -> str:
@@ -32,6 +38,22 @@ def verrouiller_au_demarrage(servomoteur: Servomoteur) -> str:
     servomoteur.aller_a(ANGLE_VERROUILLE)
     changer_statut(STATUT_VERROUILLEE)
     return STATUT_VERROUILLEE
+
+
+def ouvrir_verrou(servomoteur: Servomoteur) -> str:
+    """
+    Place le verrou en position ouverte.
+
+    Hypothèses : le servomoteur est déjà configuré et la base préparée
+    (preparer_base) ; l'appelant a déjà vérifié que l'ouverture est
+    autorisée.
+    Retourne : le statut de la boîte après ouverture.
+    """
+    servomoteur.aller_a(ANGLE_OUVERT)
+    # Enregistré après le mouvement, pour que la base n'annonce pas trop tôt
+    # une boîte ouverte.
+    changer_statut(STATUT_OUVERTE)
+    return STATUT_OUVERTE
 
 
 def appliquer_bouton(
